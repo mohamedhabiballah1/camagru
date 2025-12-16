@@ -51,6 +51,40 @@ const register = async (req, res) => {
     // res.status(201).json({message: "User registered successfully."});
 }
 
+
+const login = async (req, res) => {
+    const {email, password} = req.body;
+
+    if (!email || !password) {
+        return res.status(400).json({message: "Email and password are required."});
+    }
+
+    try {
+
+        const poolResult = await pool.query(
+            "SELECT * FROM users WHERE email = $1",
+            [email]
+        );
+
+        if (poolResult.rows.length === 0) {
+            return res.status(400).json({message: "Invalid email or password."});
+        }
+        const user = poolResult.rows[0];
+        const passwordMatch = await bcrypt.compareSync(password, user.password);
+        if (!passwordMatch) {
+            return res.status(400).json({message: "Invalid email or password."});
+        }
+        console.log(`User logged in: ${user.username} with email: ${user.email}`);
+        res.status(200).json({
+            message: "Login successful",
+            data: {id: user.id, email: user.email, username: user.username},
+        });
+    } catch (error) {
+        console.error("Error during login:", error);
+        return res.status(500).json({message: "Internal server error."});
+    }
+}
 module.exports = {
     register,
+    login,
 };
