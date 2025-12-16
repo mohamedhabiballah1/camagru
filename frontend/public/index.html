@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Camagru</title>
+</head>
+<body>
+  <h1>Camagru Register Test</h1>
+
+  <button id="register">Test Register</button>
+
+  <script>
+    document.getElementById("register").addEventListener("click", async () => {
+      const response = await fetch("http://localhost:3000/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email: "test@test.com",
+          username: "testuser",
+          password: "Password123!"
+        })
+      });
+
+      const data = await response.json();
+      console.log(data);
+      alert(data.message);
+    });
+  </script>
+</body>
+</html>
