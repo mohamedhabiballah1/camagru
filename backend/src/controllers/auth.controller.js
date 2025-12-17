@@ -4,7 +4,7 @@ const jwt = require("jsonwebtoken");
 
 const register = async (req, res) => {
     const {email, username, password} = req.body;
-
+ 
     if (!email || !username || !password) {
         console.log("Registration failed: Missing fields");
         return res.status(400).json({message: "All fields are required."});

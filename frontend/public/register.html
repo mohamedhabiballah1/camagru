@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Register • Camagru</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="stylesheet" href="/css/auth.css" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <img src="/assets/logo.png" alt="Camagru">
+      </div>
+
+      <div class="auth-content">
+        <input id="username" type="text" placeholder="Username" />
+        <input id="email" type="email" placeholder="Email" />
+        <input id="password" type="password" placeholder="Password" />
+        <input id="confirmPassword" type="password" placeholder="Confirm password" />
+
+        <button id="registerBtn" type="button">Sign up</button>
+
+        <!-- Divider
+        <div class="divider">
+          <span>OR</span>
+        </div> -->
+
+        <!-- Google login -->
+        <!-- <button class="google-btn">
+          <img src="/assets/google-icon.svg" alt="Google">
+          Sign up with Google
+        </button> -->
+
+        <div id="message" class="message"></div>
+
+        <div class="auth-link">
+          Already have an account?
+          <a href="/login.html">Log in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/pages/register.js"></script>
+</body>
+</html>
