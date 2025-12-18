@@ -1,4 +1,3 @@
-/* Reset + font */
 * {
   box-sizing: border-box;
 }
@@ -11,7 +10,6 @@ body {
   background: #fafafa;
 }
 
-/* Wrapper */
 .auth-wrapper {
   display: flex;
   justify-content: center;
@@ -19,7 +17,6 @@ body {
   height: 100vh;
 }
 
-/* Card */
 .auth-card {
   width: 360px;
   background: #fff;
@@ -29,7 +26,6 @@ body {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
 }
 
-/* Logo */
 .auth-logo {
   padding: 30px;
   text-align: center;
@@ -40,14 +36,12 @@ body {
   height: 60px;
 }
 
-/* Content */
 .auth-content {
   padding: 30px;
   display: flex;
   flex-direction: column;
 }
 
-/* Inputs */
 .auth-content input {
   padding: 12px 14px;
   margin-bottom: 10px;
@@ -63,7 +57,6 @@ body {
   background: #fff;
 }
 
-/* Button (Instagram vibe) */
 .auth-content button {
   margin-top: 10px;
   padding: 12px;
@@ -73,19 +66,13 @@ body {
   font-size: 14px;
   color: white;
   cursor: pointer;
-  background: linear-gradient(
-    45deg,
-    #fd1d1d,
-    #fcb045,
-    #833ab4
-  );
+  background-color: #ff751f;
 }
 
 .auth-content button:hover {
   opacity: 0.9;
 }
 
-/* Links */
 .auth-link {
   text-align: center;
   margin-top: 18px;
@@ -99,7 +86,6 @@ body {
   text-decoration: none;
 }
 
-/* Error / message */
 .message {
   margin-top: 10px;
   text-align: center;
@@ -107,8 +93,6 @@ body {
   color: #ed4956;
 }
 
-
-/* Divider */
 .divider {
   display: flex;
   align-items: center;
@@ -129,7 +113,6 @@ body {
   margin: 0 12px;
 }
 
-/* Google button */
 .google-btn {
   display: flex;
   align-items: center;
@@ -150,4 +133,62 @@ body {
 
 .google-btn:hover {
   background: #fafafa;
+}
+
+.step {
+  display: none;
+  flex-direction: column;
+  animation: fadeSlide 0.35s ease;
+}
+
+.step.active {
+  display: flex;
+}
+
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.password-wrapper {
+  position: relative;
+
+}
+.password-input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.action-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.action-row button:first-child {
+  flex: 2;
+}
+
+.action-row button:last-child {
+  flex: 1;
+  background: #efefef;
+  color: #262626;
+}
+
+.forgot-text {
+  margin-top: 14px;
+  font-size: 12px;
+  color: #8e8e8e;
+  text-align: center;
+  cursor: pointer;
+}
+
+.forgot-text:hover {
+  text-decoration: underline;
 }

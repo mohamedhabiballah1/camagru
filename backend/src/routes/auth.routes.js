@@ -5,5 +5,5 @@ const authController = require("../controllers/auth.controller");
 
 router.post("/register", authController.register);
 router.post("/login", authController.login);
-
+router.post("/check-username", authController.checkUsername);
 module.exports = router;

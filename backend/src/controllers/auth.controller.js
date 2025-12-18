@@ -48,30 +48,30 @@ const register = async (req, res) => {
         console.error("Error during registration:", error);
         return res.status(500).json({message: "Internal server error."});
     }
-    // res.status(201).json({message: "User registered successfully."});
+    
 }
 
 const login = async (req, res) => {
-    const { email, password } = req.body;
+    const { username, password } = req.body;
   
-    if (!email || !password) {
-      return res.status(400).json({ message: "Email and password are required." });
+    if (!username || !password) {
+      return res.status(400).json({ message: "Password required." });
     }
   
     try {
       const poolResult = await pool.query(
-        "SELECT * FROM users WHERE email = $1",
-        [email]
+        "SELECT * FROM users WHERE username = $1",
+        [username]
       );
   
       if (poolResult.rows.length === 0) {
-        return res.status(400).json({ message: "Invalid email or password." });
+        return res.status(400).json({ message: "Invalid password." });
       }
   
       const user = poolResult.rows[0];
       const passwordMatch = bcrypt.compareSync(password, user.password);
       if (!passwordMatch) {
-        return res.status(400).json({ message: "Invalid email or password." });
+        return res.status(400).json({ message: "Invalid password." });
       }
 
       const token = jwt.sign(
@@ -94,7 +94,38 @@ const login = async (req, res) => {
     }
 };
 
+
+const checkUsername = async (req, res) => {
+    console.log("Checking username existence");
+    const {username} = req.body;
+
+    if (!username) {
+        return res.status(400).json({message: "Username is required."});
+    }
+    try {
+        const result = await pool.query(
+            "SELECT * FROM users WHERE username = $1",
+            [username]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({message: "Username not found."});
+        }
+
+        res.status(200).json({
+            message: "Username exists.",
+            data: { id: result.rows[0].id, username: result.rows[0].username },
+        });
+
+    } catch (error) {
+        console.error("Error checking username:", error);
+        return res.status(500).json({message: "Internal server error."});
+    }
+}
+
+
 module.exports = {
     register,
     login,
+    checkUsername,
 };

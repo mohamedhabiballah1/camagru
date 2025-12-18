@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Login</title>
+  <title>Login • Camagru</title>
   <link rel="stylesheet" href="/css/auth.css">
 </head>
 <body>
@@ -13,22 +13,40 @@
       </div>
 
       <div class="auth-content">
-        <input id="email" type="email" placeholder="Email" />
-        <input id="password" type="password" placeholder="Password" />
+        <div class="slider">
 
-        <button id="loginBtn" type="button">Log in</button>
-      
-        <div id="message" class="message"></div>
-
-      
-        <div class="auth-link">
-          Don't have an account?
-          <a href="/register.html">Sign up</a>
+          <!-- STEP 1: USERNAME -->
+          <div class="step active" id="step-username">
+            <input id="username" type="text" placeholder="Username" />
+        
+            <button id="nextBtn">Next</button>
+        
+            <div class="auth-link">
+              Don't have an account?
+              <a href="/register.html">Sign up</a>
+            </div>
+          </div>
+        
+          <!-- STEP 2: PASSWORD -->
+          <div class="step" id="step-password">
+            <div class="password-wrapper">
+              <input id="password" type="password" placeholder="Password" class="password-input" />
+              <!-- <span id="togglePassword" class="password-icon"></span> -->
+            </div>
+        
+            <div class="action-row">
+              <button id="loginBtn">Log in</button>
+              <button id="backBtn" class="secondary-btn">Back</button>
+            </div>
+        
+            <p id="forgotBtn" class="forgot-text">Forgot password?</p>
+            <div id="message" class="message"></div>
+          </div>
+        
         </div>
-      </div>
+        
       
-    </div>
-  </div>
+
   <script src="/pages/login.js"></script>
 </body>
 </html>
