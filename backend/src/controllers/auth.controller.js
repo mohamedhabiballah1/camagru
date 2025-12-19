@@ -1,22 +1,23 @@
 const pool = require("../utils/db");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const sendMail = require("../utils/mailer");
+
 
 const register = async (req, res) => {
-    const {email, username, password} = req.body;
- 
+    const { email, username, password } = req.body;
+
     if (!email || !username || !password) {
-        console.log("Registration failed: Missing fields");
-        return res.status(400).json({message: "All fields are required."});
+        return res.status(400).json({ message: "All fields are required." });
     }
 
     try {
-
         const existing = await pool.query(
             "SELECT * FROM users WHERE email = $1 OR username = $2",
             [email, username]
         );
-      
+
         if (existing.rows.length > 0) {
             const existingUser = existing.rows[0];
             let message = "";
@@ -30,26 +31,40 @@ const register = async (req, res) => {
             return res.status(400).json({ message });
         }
 
-        const hashedPassword = await bcrypt.hashSync(password, 10);
+        const hashedPassword = bcrypt.hashSync(password, 10);
+        const verificationToken = crypto.randomBytes(32).toString("hex");
 
-        const result =  await pool.query(
-            "INSERT INTO users (email, username, password) VALUES ($1, $2, $3) RETURNING id",
-            [email, username, hashedPassword]
+        const result = await pool.query(
+            `INSERT INTO users (email, username, password, verification_token)
+             VALUES ($1, $2, $3, $4)
+             RETURNING id`,
+            [email, username, hashedPassword, verificationToken]
         );
 
         console.log(`Registering user: ${username} with email: ${email}`);
+        const verifyLink = `${process.env.FRONTEND_URL}/verify.html?token=${verificationToken}`;
+        console.log("Sending verification email to:", email);
+
+        await sendMail({
+            to: email,
+            subject: "Verify your Camagru account",
+            html: `
+                <h2>Welcome to Camagru 👋</h2>
+                <p>Please verify your email to activate your account:</p>
+                <a href="${verifyLink}">Verify my account</a>
+            `
+        });
 
         res.status(201).json({
-            message: "User registered successfully",
+            message: "User registered successfully. Please check your email to verify your account.",
             data: result.rows[0],
         });
 
     } catch (error) {
         console.error("Error during registration:", error);
-        return res.status(500).json({message: "Internal server error."});
+        res.status(500).json({ message: "Internal server error." });
     }
-    
-}
+};
 
 const login = async (req, res) => {
     const { username, password } = req.body;
@@ -74,12 +89,18 @@ const login = async (req, res) => {
         return res.status(400).json({ message: "Invalid password." });
       }
 
+      if (!user.verified) {
+        return res.status(403).json({
+          message: "Please verify your email before logging in"
+        });
+      }
+
       const token = jwt.sign(
         { id: user.id, email: user.email, username: user.username },
         process.env.JWT_SECRET, 
         { expiresIn: "1h" }     
       );
-  
+      
       console.log(`User logged in: ${user.username} with email: ${user.email}`);
   
       res.status(200).json({
@@ -123,9 +144,34 @@ const checkUsername = async (req, res) => {
     }
 }
 
+const verifyEmail = async (req, res) => {
+    const { token } = req.query;
+    if (!token) return res.status(400).json({ message: "Verification token missing." });
+  
+    console.log("Verifying email with token:", token);
+  
+    try {
+      const result = await pool.query(
+        "UPDATE users SET verified = TRUE, verification_token = NULL WHERE verification_token = $1 RETURNING id, username",
+        [token]
+      );
+      console.log("Email verification result:", result.rows);
+      if (result.rows.length === 0) {
+        return res.status(400).json({ message: "Invalid or expired token." });
+      }
+      console.log(`User verified: ${result.rows[0].username} (ID: ${result.rows[0].id})`);
+      res.status(200).json({ message: "Email verified successfully." });
+      console.log("Email verified successfully.");
+    } catch (error) {
+      console.log("Error verifying email:", error);
+      res.status(500).json({ message: "Internal server error." });
+    }
+};
+  
 
 module.exports = {
     register,
     login,
     checkUsername,
+    verifyEmail
 };
