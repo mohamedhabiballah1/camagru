@@ -115,6 +115,11 @@ loginBtn.addEventListener("click", async () => {
     }
 
     localStorage.setItem("token", data.token);
+    localStorage.setItem("user", JSON.stringify({
+      username: data?.data.username,
+      profileImg: data?.data.profileImg || null
+    }));
+    
     window.location.href = "/";
 
   } catch (err) {
