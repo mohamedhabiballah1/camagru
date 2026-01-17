@@ -8,4 +8,17 @@ const pool = new Pool({
   port: process.env.DB_PORT || 5432,
 });
 
+
+const checkDbConnection = async () => {
+  try {
+    const client = await pool.connect();
+    console.log("Database connected successfully");
+    client.release(); 
+  } catch (err) {
+    console.error("Error connecting to the database:", err.message);
+  }
+};
+
+checkDbConnection();
+
 module.exports = pool;

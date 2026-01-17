@@ -168,10 +168,89 @@ const verifyEmail = async (req, res) => {
     }
 };
   
+const forgotPassword = async (req, res) => {
+    const { email } = req.body;
+    if (!email) {
+        return res.status(400).json({ message: "Email is required." });
+    }
+
+    try {
+        const result = await pool.query(
+            "SELECT * FROM users WHERE email = $1",
+            [email]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: "Email not found." });
+        }
+
+        const resetToken = crypto.randomBytes(32).toString("hex");
+        const resetLink = `${process.env.FRONTEND_URL}/reset-password.html?token=${resetToken}`;
+
+        const resetTokenExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes from now
+
+        await pool.query(
+            "UPDATE users SET reset_token=$1, reset_token_expires=$2 WHERE email=$3",
+            [resetToken, resetTokenExpires, email]
+        );
+
+
+        console.log("Sending password reset email to:", email);
+        await sendMail({
+            to: email,
+            subject: "Camagru Password Reset",
+            html: `
+                <h2>Password Reset Request</h2>
+                <p>Click the link below to reset your password:</p>
+                <a href="${resetLink}">Reset my password</a>
+                <p>This link will expire in 1 hour.</p>
+            `
+        });
+
+        res.status(200).json({ message: "Password reset email sent." });
+
+    } catch (error) {
+        console.error("Error during forgot password:", error);
+        res.status(500).json({ message: "Internal server error." });
+    }
+};
+
+const resetPassword = async (req, res) => {
+    const { token, newPassword } = req.body;
+    if (!token || !newPassword) {
+        return res.status(400).json({ message: "Token and new password are required." });
+    }
+
+    try {
+        const result = await pool.query(
+            "SELECT * FROM users WHERE reset_token = $1 AND reset_token_expires > NOW()",
+            [token]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(400).json({ message: "Invalid or expired token." });
+        }
+
+        const hashedPassword = bcrypt.hashSync(newPassword, 10);
+
+        await pool.query(
+            "UPDATE users SET password = $1, reset_token = NULL, reset_token_expires = NULL WHERE reset_token = $2",
+            [hashedPassword, token]
+        );
+
+        res.status(200).json({ message: "Password has been reset successfully." });
+
+    } catch (error) {
+        console.error("Error during password reset:", error);
+        res.status(500).json({ message: "Internal server error." });
+    }
+};
 
 module.exports = {
     register,
     login,
     checkUsername,
-    verifyEmail
+    verifyEmail,
+    forgotPassword,
+    resetPassword
 };
