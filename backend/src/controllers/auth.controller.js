@@ -246,11 +246,40 @@ const resetPassword = async (req, res) => {
     }
 };
 
+const checkEmail = async (req, res) => {
+    console.log("Checking email existence");
+    const { email } = req.body;
+    if (!email) {
+        return res.status(400).json({ message: "Email is required." });
+    }
+
+    try {
+        const result = await pool.query(
+            "SELECT * FROM users WHERE email = $1",
+            [email]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: "Email not found." });
+        }
+
+        res.status(200).json({
+            message: "Email exists.",
+            data: { id: result.rows[0].id, email: result.rows[0].email },
+        });
+
+    } catch (error) {
+        console.error("Error checking email:", error);
+        return res.status(500).json({ message: "Internal server error." });
+    }
+}
+
 module.exports = {
     register,
     login,
     checkUsername,
     verifyEmail,
     forgotPassword,
-    resetPassword
+    resetPassword,
+    checkEmail
 };

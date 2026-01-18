@@ -15,6 +15,8 @@ const togglePassword = document.getElementById("togglePassword");
 const usernameInput = document.getElementById("username");
 const passwordInput = document.getElementById("password");
 
+
+
 let usernameValue = "";
 
 /* ===============================
@@ -142,17 +144,8 @@ backBtn.addEventListener("click", () => {
 });
 
 /* ===============================
-   SHOW / HIDE PASSWORD
-================================ */
-togglePassword.addEventListener("click", () => {
-  const isHidden = passwordInput.type === "password";
-  passwordInput.type = isHidden ? "text" : "password";
-  togglePassword.classList.toggle("active", isHidden);
-});
-
-/* ===============================
    FORGOT PASSWORD
 ================================ */
 forgotBtn.addEventListener("click", () => {
-  showMessage("Password recovery will be available soon.", "#8e8e8e");
+  window.location.href = "/forgot-password.html";
 });
