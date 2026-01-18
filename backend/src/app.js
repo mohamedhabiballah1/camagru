@@ -18,8 +18,8 @@ fs.readdirSync(routesDirectory).forEach(file => {
   const routePath = path.join(routesDirectory, file);
   const route = require(routePath);
 
-    const routeName = file.replace(".routes.js", "");
-    app.use(`/api/${routeName}`, route);
+  const routeName = file.replace(".routes.js", "");
+  app.use(`/api/${routeName}`, route);
 });
 
 app.listen(process.env.PORT, () => {

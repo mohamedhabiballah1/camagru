@@ -10,4 +10,5 @@ router.get("/verify", authController.verifyEmail);
 router.post("/check-email", authController.checkEmail);
 router.post("/forgot-password", authController.forgotPassword);
 router.post("/reset-password", authController.resetPassword);
+
 module.exports = router;
