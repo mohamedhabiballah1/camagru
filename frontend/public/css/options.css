@@ -182,4 +182,34 @@ hr {
     font-size: 24px;
     cursor: pointer;
 }
-  
+
+
+
+/*  Editor style section */
+
+
+.editor {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 9999;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.editor img {
+    width: 24px;
+    height: 24px;
+}
+
+.editor:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
