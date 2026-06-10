@@ -1,59 +1,59 @@
-const form = document.getElementById("forgotForm");
-const forgotBtn = document.getElementById("forgotBtn");
-const messageEl = document.getElementById("message");
+/* password.js — forgot password (always show same message for security) */
+(function () {
+  'use strict';
 
-document.addEventListener("DOMContentLoaded", () => {
-    // Forgot password button
-    if (forgotBtn) {
-      forgotBtn.addEventListener("click", () => {
-        window.location.href = "/forgot-password.html";
-      });
-    }
-  
-  
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        messageEl.textContent = "";
-        const email = document.getElementById("email").value.trim();
-        
-        if (!email) {
-            messageEl.textContent = "Please enter your email address.";
-            return;
-        }
-        
-        const check = await fetch("http://localhost:3000/api/auth/check-email", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email })
-        });
-  
-        const checkData = await check.json();
-        if (!check.ok) {
-            messageEl.style.color = "red";
-            messageEl.textContent = checkData.message || "Email not found.";
-            return;
-        }
+  var form       = document.getElementById('forgotForm');
+  var sendBtn    = document.getElementById('sendBtn');
+  var emailIn    = document.getElementById('email');
+  var emailErr   = document.getElementById('emailErr');
+  var formSuccess = document.getElementById('formSuccess');
 
-        try {
-          const res = await fetch("http://localhost:3000/api/auth/forgot-password", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email })
-          });
-  
-          const data = await res.json();
-          if (res.ok) {
-            messageEl.style.color = "green";
-            messageEl.textContent = data.message || "Password reset email sent!";
-          } else {
-            messageEl.style.color = "red";
-            messageEl.textContent = data.message || "Something went wrong.";
+  var SAFE_MSG = 'If this email is registered, a reset link has been sent. Check your inbox.';
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (emailErr) emailErr.textContent = '';
+
+      var email = emailIn ? emailIn.value.trim() : '';
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (emailErr) emailErr.textContent = 'Enter a valid email address.';
+        return;
+      }
+
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Sending…';
+      }
+
+      fetch('http://localhost:3000/api/auth/forgot-password', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'x-xsrf-token': getCsrfToken() },
+        body: JSON.stringify({ email: email })
+      })
+        .then(function () {
+          /* Always show the same message regardless of outcome — security */
+          if (formSuccess) {
+            formSuccess.textContent = SAFE_MSG;
+            formSuccess.classList.add('show');
           }
-        } catch (err) {
-          messageEl.style.color = "red";
-          messageEl.textContent = "Server error. Please try again.";
-        }
-      });
-  });
-  
-  
+          if (form) form.style.display = 'none';
+        })
+        .catch(function () {
+          /* Still show the safe message — don't leak info on network error */
+          if (formSuccess) {
+            formSuccess.textContent = SAFE_MSG;
+            formSuccess.classList.add('show');
+          }
+          if (form) form.style.display = 'none';
+        });
+    });
+  }
+
+  if (emailIn) {
+    emailIn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); if (form) form.dispatchEvent(new Event('submit')); }
+    });
+  }
+})();
