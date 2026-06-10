@@ -9,6 +9,9 @@ RUN npm install
 # Copy source
 COPY src ./src
 
+# Create uploads directory
+RUN mkdir -p /app/uploads
+
 EXPOSE 3000
 
 CMD ["npm", "run", "dev"]

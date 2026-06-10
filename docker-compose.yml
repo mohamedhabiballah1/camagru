@@ -8,6 +8,8 @@ services:
       - "3000:3000"
     volumes:
       - ./backend/src:/app/src
+      - ./frontend/public/assets/overlays:/app/stickers:ro
+      - uploads_data:/app/uploads
     env_file:
       - ./backend/.env
     depends_on:
@@ -32,8 +34,10 @@ services:
       POSTGRES_PASSWORD: camagru_pass
     volumes:
       - db_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     ports:
       - "5433:5432"
 
 volumes:
   db_data:
+  uploads_data:
