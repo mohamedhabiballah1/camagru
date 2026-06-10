@@ -1,73 +1,196 @@
-const registerBtn = document.getElementById("registerBtn");
-const messageEl = document.getElementById("message");
-const passwordInput = document.getElementById("password");
-const confirmInput = document.getElementById("confirmPassword");
-const strengthBar = document.getElementById("strengthBar");
+/* register.js — account creation with username check + password strength */
+(function () {
+  'use strict';
 
+  redirectIfAuth();
 
-function getPasswordStrength(password) {
-  let strength = 0;
-  if (password.length >= 8) strength += 1;
-  if (/[A-Z]/.test(password)) strength += 1;
-  if (/[0-9]/.test(password)) strength += 1;
-  if (/[\W]/.test(password)) strength += 1;
-  return strength; 
-}
+  var form          = document.getElementById('registerForm');
+  var submitBtn     = document.getElementById('submitBtn');
+  var togglePwd     = document.getElementById('togglePwd');
+  var usernameIn    = document.getElementById('username');
+  var emailIn       = document.getElementById('email');
+  var passwordIn    = document.getElementById('password');
+  var confirmIn     = document.getElementById('confirmPassword');
+  var usernameErr   = document.getElementById('usernameErr');
+  var emailErr      = document.getElementById('emailErr');
+  var passwordErr   = document.getElementById('passwordErr');
+  var confirmErr    = document.getElementById('confirmErr');
+  var formError     = document.getElementById('formError');
+  var formSuccess   = document.getElementById('formSuccess');
+  var usernameStatus = document.getElementById('usernameStatus');
+  var strengthSegs  = [
+    document.getElementById('seg0'),
+    document.getElementById('seg1'),
+    document.getElementById('seg2'),
+    document.getElementById('seg3')
+  ];
 
-passwordInput.addEventListener("input", () => {
-  const password = passwordInput.value;
-  const strength = getPasswordStrength(password);
+  var usernameAvailable = false;
+  var usernameChecked   = false;
+  var usernameTimer     = null;
 
-  const colors = ["#ed4956","#fbbf24","#facc15","#22c55e"]; 
-  const widths = ["25%","50%","75%","100%"];
-
-  if (strength === 0) {
-    strengthBar.style.width = "0%";
-  } else {
-    strengthBar.style.width = widths[strength-1];
-    strengthBar.style.backgroundColor = colors[strength-1];
-  }
-});
-
-registerBtn.addEventListener("click", async () => {
-  messageEl.textContent = "";
-  const username = document.getElementById("username").value.trim();
-  const email = document.getElementById("email").value.trim();
-  const password = passwordInput.value;
-  const confirmPassword = confirmInput.value;
-
-  if (!username || !email || !password || !confirmPassword) {
-    messageEl.textContent = "All fields are required.";
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    messageEl.textContent = "Passwords do not match.";
-    return;
-  }
-
-  if (!/^.*(?=.{8,})(?=.*[A-Z])(?=.*\d).*$/.test(password)) {
-    messageEl.textContent = "Password must be at least 8 chars, include 1 uppercase letter and 1 number.";
-    return;
-  }
-
-  try {
-    const res = await fetch("http://localhost:3000/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, email, password })
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      messageEl.textContent = data.message || "Registration failed";
-      return;
+  /* ── Helpers ────────────────────────────────────────────────── */
+  function setStatus(icon, cls) {
+    if (!usernameStatus) return;
+    usernameStatus.className = 'input-status' + (cls ? ' ' + cls : '');
+    usernameStatus.innerHTML = '';
+    if (icon) {
+      var i = document.createElement('i');
+      i.className = icon;
+      usernameStatus.appendChild(i);
     }
-
-    messageEl.style.color = "green";
-    messageEl.textContent = "Registered successfully! Check your email to verify.";
-
-  } catch {
-    messageEl.textContent = "Server error. Try again.";
   }
-});
+
+  function setErr(el, msg) { if (el) el.textContent = msg; }
+  function clearErr(el) { if (el) el.textContent = ''; }
+
+  function passwordScore(pwd) {
+    var s = 0;
+    if (pwd.length >= 8)     s++;
+    if (/[A-Z]/.test(pwd))  s++;
+    if (/[0-9]/.test(pwd))  s++;
+    if (/[\W_]/.test(pwd))  s++;
+    return s;
+  }
+
+  var STRENGTH_COLORS = ['', '#ef4444', '#f59e0b', '#84cc16', '#22c55e'];
+
+  function updateStrength(pwd) {
+    var score = passwordScore(pwd);
+    strengthSegs.forEach(function (seg, idx) {
+      if (!seg) return;
+      seg.style.background = idx < score ? STRENGTH_COLORS[score] : '';
+    });
+  }
+
+  /* ── Password toggle ────────────────────────────────────────── */
+  if (togglePwd && passwordIn) {
+    togglePwd.addEventListener('click', function () {
+      var isText = passwordIn.type === 'text';
+      passwordIn.type = isText ? 'password' : 'text';
+      var icon = togglePwd.querySelector('i');
+      if (icon) icon.className = isText ? 'ti ti-eye' : 'ti ti-eye-off';
+    });
+  }
+
+  /* ── Username availability check (debounced 500ms) ──────────── */
+  if (usernameIn) {
+    usernameIn.addEventListener('input', function () {
+      clearErr(usernameErr);
+      setStatus('', '');
+      usernameAvailable = false;
+      usernameChecked = false;
+
+      clearTimeout(usernameTimer);
+      var value = usernameIn.value.trim();
+      if (value.length < 2) return;
+
+      usernameTimer = setTimeout(function () {
+        fetch('http://localhost:3000/api/auth/check-username', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: value })
+        })
+          .then(function (r) {
+            usernameChecked = true;
+            if (r.status === 200) {
+              /* 200 = username EXISTS (taken) */
+              usernameAvailable = false;
+              setStatus('ti ti-x', 'err');
+              setErr(usernameErr, 'Username already taken.');
+            } else if (r.status === 404) {
+              /* 404 = username FREE */
+              usernameAvailable = true;
+              setStatus('ti ti-check', 'ok');
+              clearErr(usernameErr);
+            }
+          })
+          .catch(function () { usernameChecked = true; });
+      }, 500);
+    });
+  }
+
+  /* ── Password strength ──────────────────────────────────────── */
+  if (passwordIn) {
+    passwordIn.addEventListener('input', function () {
+      updateStrength(passwordIn.value);
+    });
+  }
+
+  /* ── Submit ─────────────────────────────────────────────────── */
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      clearErr(usernameErr);
+      clearErr(emailErr);
+      clearErr(passwordErr);
+      clearErr(confirmErr);
+      if (formError) formError.classList.remove('show');
+
+      var username = usernameIn  ? usernameIn.value.trim()  : '';
+      var email    = emailIn     ? emailIn.value.trim()     : '';
+      var password = passwordIn  ? passwordIn.value         : '';
+      var confirm  = confirmIn   ? confirmIn.value          : '';
+
+      var valid = true;
+
+      if (!username || username.length < 2) {
+        setErr(usernameErr, 'Username must be at least 2 characters.');
+        valid = false;
+      } else if (usernameChecked && !usernameAvailable) {
+        setErr(usernameErr, 'That username is already taken.');
+        valid = false;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setErr(emailErr, 'Enter a valid email address.');
+        valid = false;
+      }
+      if (!password || passwordScore(password) < 3) {
+        setErr(passwordErr, '8+ characters, one uppercase and one number required.');
+        valid = false;
+      }
+      if (password !== confirm) {
+        setErr(confirmErr, 'Passwords do not match.');
+        valid = false;
+      }
+      if (!valid) return;
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating account…';
+      }
+
+      fetch('http://localhost:3000/api/auth/register', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username, email: email, password: password })
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+          if (!res.ok) {
+            if (formError) {
+              formError.textContent = res.data.message || 'Registration failed.';
+              formError.classList.add('show');
+            }
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Create account'; }
+            return;
+          }
+          if (form) form.style.display = 'none';
+          if (formSuccess) {
+            formSuccess.textContent = 'Account created! Check your email to verify your address before signing in.';
+            formSuccess.classList.add('show');
+          }
+        })
+        .catch(function () {
+          if (formError) {
+            formError.textContent = 'Could not reach the server. Please try again.';
+            formError.classList.add('show');
+          }
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Create account'; }
+        });
+    });
+  }
+})();

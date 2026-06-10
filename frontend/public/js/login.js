@@ -1,151 +1,80 @@
-/* ===============================
-   ELEMENTS
-================================ */
-const stepUsername = document.getElementById("step-username");
-const stepPassword = document.getElementById("step-password");
+/* login.js — single-step login form */
+(function () {
+  'use strict';
 
-const nextBtn = document.getElementById("nextBtn");
-const loginBtn = document.getElementById("loginBtn");
-const backBtn = document.getElementById("backBtn");
-const forgotBtn = document.getElementById("forgotBtn");
+  redirectIfAuth();
 
-const messageEl = document.getElementById("message");
-const togglePassword = document.getElementById("togglePassword");
+  var form       = document.getElementById('loginForm');
+  var submitBtn  = document.getElementById('submitBtn');
+  var togglePwd  = document.getElementById('togglePwd');
+  var usernameIn = document.getElementById('username');
+  var passwordIn = document.getElementById('password');
+  var formError  = document.getElementById('formError');
 
-const usernameInput = document.getElementById("username");
-const passwordInput = document.getElementById("password");
-
-
-
-let usernameValue = "";
-
-/* ===============================
-   HELPERS
-================================ */
-function showMessage(text, color = "#ed4956") {
-  messageEl.textContent = text;
-  messageEl.style.color = color;
-}
-
-function clearMessage() {
-  messageEl.textContent = "";
-}
-
-function setLoading(button, text) {
-  button.disabled = true;
-  button.classList.add("loading");
-  button.textContent = text;
-}
-
-function resetButton(button, text) {
-  button.disabled = false;
-  button.classList.remove("loading");
-  button.textContent = text;
-}
-
-/* ===============================
-   STEP 1 → CHECK USERNAME
-================================ */
-nextBtn.addEventListener("click", async () => {
-  clearMessage();
-
-  const username = usernameInput.value.trim();
-  if (!username) {
-    showMessage("Please enter your username");
-    return;
+  function showError(msg) {
+    if (!formError) return;
+    formError.textContent = msg;
+    formError.classList.add('show');
+  }
+  function clearError() {
+    if (!formError) return;
+    formError.textContent = '';
+    formError.classList.remove('show');
+  }
+  function resetBtn() {
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Sign in'; }
   }
 
-  setLoading(nextBtn, "Checking...");
-
-  try {
-    const res = await fetch("http://localhost:3000/api/auth/check-username", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username })
+  /* ── Show/hide password ─────────────────────────────────────── */
+  if (togglePwd && passwordIn) {
+    togglePwd.addEventListener('click', function () {
+      var isText = passwordIn.type === 'text';
+      passwordIn.type = isText ? 'password' : 'text';
+      var icon = togglePwd.querySelector('i');
+      if (icon) icon.className = isText ? 'ti ti-eye' : 'ti ti-eye-off';
     });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      showMessage(data.message || "Username not found");
-      return;
-    }
-
-    usernameValue = username;
-
-    stepUsername.classList.remove("active");
-    stepPassword.classList.add("active");
-
-    passwordInput.focus();
-
-  } catch (err) {
-    showMessage("Server error. Try again.");
-  } finally {
-    resetButton(nextBtn, "Next");
-  }
-});
-
-/* ===============================
-   LOGIN
-================================ */
-loginBtn.addEventListener("click", async () => {
-  clearMessage();
-
-  const password = passwordInput.value;
-  if (!password) {
-    showMessage("Enter your password");
-    return;
   }
 
-  setLoading(loginBtn, "Logging in...");
+  /* ── Submit ─────────────────────────────────────────────────── */
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      clearError();
 
-  try {
-    const res = await fetch("http://localhost:3000/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        username: usernameValue,
-        password
+      var username = usernameIn ? usernameIn.value.trim() : '';
+      var password = passwordIn ? passwordIn.value : '';
+
+      if (!username) { showError('Please enter your username.'); return; }
+      if (!password) { showError('Please enter your password.'); return; }
+
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Signing in…'; }
+
+      fetch('http://localhost:3000/api/auth/login', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'x-xsrf-token': getCsrfToken() },
+        body: JSON.stringify({ username: username, password: password })
       })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+          if (!res.ok) {
+            showError(res.data.message || 'Invalid username or password.');
+            resetBtn();
+            return;
+          }
+          localStorage.setItem('token', res.data.token);
+          localStorage.setItem('user', JSON.stringify({
+            id:                  res.data.data.id,
+            username:            res.data.data.username,
+            email:               res.data.data.email,
+            email_notifications: res.data.data.email_notifications
+          }));
+          window.location.href = '/index.html';
+        })
+        .catch(function () {
+          showError('Could not reach the server. Please try again.');
+          resetBtn();
+        });
     });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      showMessage(data.message || "Invalid credentials");
-      return;
-    }
-
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify({
-      username: data?.data.username,
-      profileImg: data?.data.profileImg || null
-    }));
-    
-    window.location.href = "/";
-
-  } catch (err) {
-    showMessage("Server error. Try again.");
-  } finally {
-    resetButton(loginBtn, "Log in");
   }
-});
-
-/* ===============================
-   BACK TO USERNAME
-================================ */
-backBtn.addEventListener("click", () => {
-  stepPassword.classList.remove("active");
-  stepUsername.classList.add("active");
-
-  passwordInput.value = "";
-  clearMessage();
-  usernameInput.focus();
-});
-
-/* ===============================
-   FORGOT PASSWORD
-================================ */
-forgotBtn.addEventListener("click", () => {
-  window.location.href = "/forgot-password.html";
-});
+})();
