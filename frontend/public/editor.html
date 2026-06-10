@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Camagru — Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<div id="nav-placeholder"></div>
+
+<main style="display:flex;flex:1;overflow:hidden;">
+
+  <!-- Left: Camera + controls -->
+  <div class="editor-main">
+
+    <div>
+      <div class="section-label">Live preview</div>
+      <div class="camera-wrap" id="cameraWrap">
+        <video id="webcamVideo" autoplay muted playsinline></video>
+        <canvas id="previewCanvas"></canvas>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Choose an overlay</div>
+      <div class="sticker-row" id="stickerRow">
+        <!-- stickers rendered by editor.js -->
+      </div>
+    </div>
+
+    <div class="editor-controls">
+      <button class="capture-btn" id="captureBtn" disabled title="Select a sticker first">
+        <i class="ti ti-camera"></i>
+      </button>
+      <div>
+        <div style="font-size:13px;font-weight:500;color:var(--text-secondary);">Capture photo</div>
+        <div style="font-size:12px;color:var(--text-muted);">Select a sticker first</div>
+      </div>
+      <div style="margin-left:auto;">
+        <button class="btn btn-secondary" id="uploadTriggerBtn">
+          <i class="ti ti-upload"></i> Upload image
+        </button>
+      </div>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/gif,image/webp" style="display:none;" />
+  </div>
+
+  <!-- Right: user's photos -->
+  <aside class="editor-panel">
+    <div class="editor-panel-header">
+      <div class="editor-panel-title">Your photos</div>
+    </div>
+    <div class="editor-panel-body" id="myPhotosPanel">
+      <div class="panel-empty" id="panelEmpty">
+        <i class="ti ti-photo-off"></i>
+        No photos yet
+      </div>
+    </div>
+  </aside>
+
+</main>
+
+<div id="footer-placeholder"></div>
+
+<script src="/js/utils.js"></script>
+<script src="/js/navbar.js"></script>
+<script src="/js/editor.js"></script>
+</body>
+</html>
