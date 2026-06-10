@@ -1,66 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="/css/navbar.css" />
-    <link rel="stylesheet" href="/css/options.css" />
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Camagru — Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-    <nav id="navbar" class="navbar"></nav>
-    <div class="options-btn" id="optionsBtn"><img src="/assets/options.png" alt="options" class="options-img"></div>
-    <div class="options-menu" id="optionsMenu">
-        <button id="logoutBtn"><img src="assets/logout.png" alt="" class="options-img"></button>
-        <button id="settingsBtn"><img src="assets/settings.png" alt="" class="options-img"></button>
+
+<div id="nav-placeholder"></div>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge"><i class="ti ti-camera"></i> Webcam sticker app</div>
+      <h1>Share Your<br>Creative Shots</h1>
+      <p class="hero-sub">Capture moments with fun sticker overlays and share them with the world.</p>
+      <div class="hero-cta" id="heroCta">
+        <a href="/register.html" class="btn btn-primary">Get started</a>
+        <a href="/login.html"    class="btn btn-secondary">Sign in</a>
+      </div>
     </div>
-    <div id="settingsOverlay" class="settings-overlay">
-        <div class="settings-card">
-          <button id="closeSettings" class="close-btn">&times;</button>
-      
-          <h2>Account Settings</h2>
-      
-          <!-- User Info Section -->
-          <section class="user-info-section">
-            <h3>User Information</h3>
-            <div class="input-group">
-              <label for="usernameInput">Username</label>
-              <input type="text" id="usernameInput" placeholder="Your username" />
-            </div>
-            <div class="input-group">
-              <label for="emailInput">Email</label>
-              <input type="email" id="emailInput" placeholder="Your email" />
-            </div>
-            <button id="saveUserBtn" disabled>Save Changes</button>
-            <div class="user-message"></div>
-          </section>
-      
-          <hr />
-      
-          <!-- Reset Password Section -->
-          <section class="reset-password-section">
-            <h3>Change Password</h3>
-            <div class="input-group">
-              <label for="currentPassword">Current Password</label>
-              <input type="password" id="currentPassword" placeholder="Current password" />
-            </div>
-            <div class="input-group">
-              <label for="newPassword">New Password</label>
-              <input type="password" id="newPassword" placeholder="New password" />
-            </div>
-            <div class="input-group">
-              <label for="confirmNewPassword">Confirm New Password</label>
-              <input type="password" id="confirmNewPassword" placeholder="Confirm new password" />
-            </div>
-            <button id="changePasswordBtn">Update Password</button>
-            <div class="password-message"></div>
-          </section>
+  </section>
+
+  <section class="gallery-section">
+    <div class="container">
+      <div class="gallery-info-banner hidden" id="guestBanner">
+        <i class="ti ti-info-circle"></i>
+        <a href="/login.html">Sign in</a>&nbsp;to like and comment on photos.
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid">
+        <div class="gallery-loading">Loading photos…</div>
+      </div>
+
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Image detail modal -->
+<div class="modal-backdrop" id="imageModal" role="dialog" aria-modal="true" aria-label="Image detail">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" id="modalClose" aria-label="Close"><i class="ti ti-x"></i></button>
+
+    <div class="modal-image-col">
+      <img id="modalImg" src="" alt="Full size photo" />
+    </div>
+
+    <aside class="modal-side">
+      <div class="modal-header">
+        <div class="modal-avatar" id="modalAvatar"></div>
+        <div>
+          <div class="modal-author" id="modalAuthor"></div>
+          <div class="modal-date"   id="modalDate"></div>
         </div>
-    </div>
-      
-      
-    <script src="/js/navbar.js"></script>
-    <script src="/js/options.js"></script>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-like-btn" id="modalLikeBtn" disabled>
+          <i class="ti ti-heart" id="modalHeartIcon"></i>
+          <span id="modalLikeCount">0</span>
+        </button>
+        <span class="card-stat">
+          <i class="ti ti-message-circle"></i>
+          <span id="modalCommentCount">0</span>
+        </span>
+      </div>
+
+      <div class="modal-comments" id="modalCommentsList"></div>
+
+      <form class="modal-comment-form hidden" id="modalCommentForm">
+        <textarea id="modalCommentInput" placeholder="Add a comment…" maxlength="500"></textarea>
+        <button type="submit" class="btn btn-primary btn-sm">Post</button>
+      </form>
+    </aside>
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<script src="/js/utils.js"></script>
+<script src="/js/navbar.js"></script>
+<script src="/js/gallery.js"></script>
 </body>
 </html>
