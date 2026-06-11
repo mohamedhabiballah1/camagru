@@ -50,6 +50,9 @@ const migrate = async () => {
   await pool.query(`
     ALTER TABLE users ADD COLUMN IF NOT EXISTS email_notifications BOOLEAN DEFAULT TRUE
   `);
+  await pool.query(`
+    ALTER TABLE images ADD COLUMN IF NOT EXISTS sticker_id VARCHAR(50)
+  `);
 };
 
 module.exports = migrate;
