@@ -2,11 +2,9 @@ const express      = require("express");
 const fs           = require("fs");
 const path         = require("path");
 const cors         = require("cors");
-const cookieParser = require("cookie-parser");
 require("dotenv").config();
 
-const migrate             = require("./utils/migrate");
-const { setCsrfCookie }   = require("./middlewares/csrf.middleware");
+const migrate = require("./utils/migrate");
 
 const app = express();
 
@@ -15,12 +13,8 @@ app.use(cors({
   credentials: true,
 }));
 
-app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-
-// Set CSRF cookie on every request
-app.use(setCsrfCookie);
 
 // Serve uploaded images
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));

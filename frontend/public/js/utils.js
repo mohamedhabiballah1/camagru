@@ -8,8 +8,7 @@ function getUser() {
 function isLoggedIn() { return !!getToken(); }
 
 function getCsrfToken() {
-  var m = document.cookie.match(/(?:^|;\s*)xsrf-token=([^;]+)/);
-  return m ? decodeURIComponent(m[1]) : '';
+  return getToken() || '';
 }
 
 function sanitize(str) {
