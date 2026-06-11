@@ -97,6 +97,7 @@ const uploadImage = async (req, res) => {
 
     await sharp(baseBuffer)
       .composite([{ input: stickerPath, blend: "over" }])
+      .flatten({ background: { r: 255, g: 255, b: 255 } })
       .jpeg({ quality: 85 })
       .toFile(outputPath);
 
