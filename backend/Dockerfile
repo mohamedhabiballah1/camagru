@@ -1,17 +1,20 @@
-FROM node:20-alpine
+FROM php:8.2-apache
 
-WORKDIR /app
+RUN apt-get update && apt-get install -y \
+    libpq-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libwebp-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install dependencies
-COPY package*.json ./
-RUN npm install
+RUN docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install -j$(nproc) pdo pdo_pgsql gd
 
-# Copy source
-COPY src ./src
+RUN printf "upload_max_filesize = 10M\npost_max_size = 10M\nmax_execution_time = 60\n" \
+    > /usr/local/etc/php/conf.d/camagru.ini
 
-# Create uploads directory
-RUN mkdir -p /app/uploads
+RUN a2enmod rewrite
 
-EXPOSE 3000
+COPY apache.conf /etc/apache2/sites-available/000-default.conf
 
-CMD ["npm", "run", "dev"]
+CMD ["sh", "-c", "mkdir -p /var/www/html/uploads && chown -R www-data:www-data /var/www/html/uploads && chmod 755 /var/www/html/uploads && apache2-foreground"]
