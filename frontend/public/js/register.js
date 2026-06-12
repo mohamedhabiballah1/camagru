@@ -4,21 +4,21 @@
 
   redirectIfAuth();
 
-  var form          = document.getElementById('registerForm');
-  var submitBtn     = document.getElementById('submitBtn');
-  var togglePwd     = document.getElementById('togglePwd');
-  var usernameIn    = document.getElementById('username');
-  var emailIn       = document.getElementById('email');
-  var passwordIn    = document.getElementById('password');
-  var confirmIn     = document.getElementById('confirmPassword');
-  var usernameErr   = document.getElementById('usernameErr');
-  var emailErr      = document.getElementById('emailErr');
-  var passwordErr   = document.getElementById('passwordErr');
-  var confirmErr    = document.getElementById('confirmErr');
-  var formError     = document.getElementById('formError');
-  var formSuccess   = document.getElementById('formSuccess');
+  var form           = document.getElementById('registerForm');
+  var submitBtn      = document.getElementById('submitBtn');
+  var togglePwd      = document.getElementById('togglePwd');
+  var usernameIn     = document.getElementById('username');
+  var emailIn        = document.getElementById('email');
+  var passwordIn     = document.getElementById('password');
+  var confirmIn      = document.getElementById('confirmPassword');
+  var usernameErr    = document.getElementById('usernameErr');
+  var emailErr       = document.getElementById('emailErr');
+  var passwordErr    = document.getElementById('passwordErr');
+  var confirmErr     = document.getElementById('confirmErr');
+  var formError      = document.getElementById('formError');
+  var formSuccess    = document.getElementById('formSuccess');
   var usernameStatus = document.getElementById('usernameStatus');
-  var strengthSegs  = [
+  var strengthSegs   = [
     document.getElementById('seg0'),
     document.getElementById('seg1'),
     document.getElementById('seg2'),
@@ -41,15 +41,15 @@
     }
   }
 
-  function setErr(el, msg) { if (el) el.textContent = msg; }
-  function clearErr(el) { if (el) el.textContent = ''; }
+  function setErr(el, msg)  { if (el) el.textContent = msg; }
+  function clearErr(el)     { if (el) el.textContent = ''; }
 
   function passwordScore(pwd) {
     var s = 0;
-    if (pwd.length >= 8)     s++;
-    if (/[A-Z]/.test(pwd))  s++;
-    if (/[0-9]/.test(pwd))  s++;
-    if (/[\W_]/.test(pwd))  s++;
+    if (pwd.length >= 8)    s++;
+    if (/[A-Z]/.test(pwd)) s++;
+    if (/[0-9]/.test(pwd)) s++;
+    if (/[\W_]/.test(pwd)) s++;
     return s;
   }
 
@@ -57,10 +57,11 @@
 
   function updateStrength(pwd) {
     var score = passwordScore(pwd);
-    strengthSegs.forEach(function (seg, idx) {
-      if (!seg) return;
-      seg.style.background = idx < score ? STRENGTH_COLORS[score] : '';
-    });
+    for (var i = 0; i < strengthSegs.length; i++) {
+      var seg = strengthSegs[i];
+      if (!seg) continue;
+      seg.style.background = i < score ? STRENGTH_COLORS[score] : '';
+    }
   }
 
   /* ── Password toggle ────────────────────────────────────────── */
@@ -73,34 +74,30 @@
     });
   }
 
-  /* ── Username availability check (debounced 500ms) ──────────── */
+  /* ── Username availability check (debounced 500 ms) ─────────── */
   if (usernameIn) {
     usernameIn.addEventListener('input', function () {
       clearErr(usernameErr);
       setStatus('', '');
       usernameAvailable = false;
-      usernameChecked = false;
+      usernameChecked   = false;
 
       clearTimeout(usernameTimer);
       var value = usernameIn.value.trim();
       if (value.length < 2) return;
 
       usernameTimer = setTimeout(function () {
-        fetch('http://localhost:3000/api/auth/check-username', {
+        apiFetch('/api/auth/check-username', {
           method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: value })
+          body:   JSON.stringify({ username: value })
         })
           .then(function (r) {
             usernameChecked = true;
             if (r.status === 200) {
-              /* 200 = username EXISTS (taken) */
               usernameAvailable = false;
               setStatus('ti ti-x', 'err');
               setErr(usernameErr, 'Username already taken.');
             } else if (r.status === 404) {
-              /* 404 = username FREE */
               usernameAvailable = true;
               setStatus('ti ti-check', 'ok');
               clearErr(usernameErr);
@@ -129,10 +126,10 @@
       clearErr(confirmErr);
       if (formError) formError.classList.remove('show');
 
-      var username = usernameIn  ? usernameIn.value.trim()  : '';
-      var email    = emailIn     ? emailIn.value.trim()     : '';
-      var password = passwordIn  ? passwordIn.value         : '';
-      var confirm  = confirmIn   ? confirmIn.value          : '';
+      var username = usernameIn ? usernameIn.value.trim() : '';
+      var email    = emailIn    ? emailIn.value.trim()    : '';
+      var password = passwordIn ? passwordIn.value        : '';
+      var confirm  = confirmIn  ? confirmIn.value         : '';
 
       var valid = true;
 
@@ -162,13 +159,13 @@
         submitBtn.textContent = 'Creating account…';
       }
 
-      fetch('http://localhost:3000/api/auth/register', {
+      apiFetch('/api/auth/register', {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: username, email: email, password: password })
+        body:   JSON.stringify({ username: username, email: email, password: password })
       })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (r) {
+          return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+        })
         .then(function (res) {
           if (!res.ok) {
             if (formError) {

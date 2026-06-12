@@ -7,16 +7,29 @@ function getUser() {
 }
 function isLoggedIn() { return !!getToken(); }
 
-function getCsrfToken() {
-  return getToken() || '';
+/* ── URL query helper (replaces URLSearchParams for FF41/Chrome46) ────── */
+function getQueryParam(name) {
+  var search = window.location.search;
+  if (!search || search.length < 2) return null;
+  var pairs = search.slice(1).split('&');
+  for (var i = 0; i < pairs.length; i++) {
+    var eq = pairs[i].indexOf('=');
+    if (eq === -1) continue;
+    var k = decodeURIComponent(pairs[i].slice(0, eq).replace(/\+/g, ' '));
+    var v = decodeURIComponent(pairs[i].slice(eq + 1).replace(/\+/g, ' '));
+    if (k === name) return v;
+  }
+  return null;
 }
 
+/* ── XSS-safe text helper ─────────────────────────────────────────────── */
 function sanitize(str) {
   var d = document.createElement('div');
   d.textContent = String(str == null ? '' : str);
   return d.innerHTML;
 }
 
+/* ── Toast notifications ──────────────────────────────────────────────── */
 function showToast(message, type) {
   var t = type || 'info';
   var container = document.getElementById('toast-container');
@@ -46,30 +59,76 @@ function showToast(message, type) {
 
   setTimeout(function () {
     toast.classList.remove('show');
-    setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 300);
+    setTimeout(function () {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 300);
   }, 3800);
 }
 
+/* ── XHR-based apiFetch (same promise API as fetch, FF41/Chrome46 safe) ─ */
 function apiFetch(url, options) {
-  options = options || {};
-  var headers = options.headers ? Object.assign({}, options.headers) : {};
-  var token = getToken();
-  if (token) headers['Authorization'] = 'Bearer ' + token;
-  var method = (options.method || 'GET').toUpperCase();
-  if (method === 'POST' || method === 'PUT' || method === 'DELETE' || method === 'PATCH') {
-    headers['x-xsrf-token'] = getCsrfToken();
-  }
-  if (options.body && typeof options.body === 'string') {
-    if (!headers['Content-Type']) headers['Content-Type'] = 'application/json';
-  }
-  options.headers = headers;
-  options.credentials = 'include';
-  return fetch(API + url, options).catch(function (err) {
-    showToast('Network error — please check your connection.', 'error');
-    throw err;
+  return new Promise(function (resolve, reject) {
+    options = options || {};
+    var xhr    = new XMLHttpRequest();
+    var method = (options.method || 'GET').toUpperCase();
+
+    xhr.open(method, API + url, true);
+    xhr.withCredentials = true;
+
+    var token = getToken();
+    if (token) {
+      xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+    }
+
+    var body       = options.body || null;
+    var isFormData = (typeof FormData !== 'undefined') && (body instanceof FormData);
+
+    if (!isFormData) {
+      /* application/json for all non-multipart requests */
+      xhr.setRequestHeader('Content-Type', 'application/json');
+    }
+    /* FormData: browser sets Content-Type with correct boundary automatically */
+
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      var responseText = xhr.responseText;
+      var status       = xhr.status;
+      /* Return a fetch-compatible response object */
+      resolve({
+        ok:     status >= 200 && status < 300,
+        status: status,
+        json: function () {
+          return new Promise(function (rs, rj) {
+            try { rs(JSON.parse(responseText)); }
+            catch (e) { rj(e); }
+          });
+        },
+        text: function () {
+          return Promise.resolve(responseText);
+        }
+      });
+    };
+
+    xhr.onerror = function () {
+      showToast('Network error — please check your connection.', 'error');
+      reject(new Error('Network error'));
+    };
+
+    if (body) {
+      if (isFormData) {
+        xhr.send(body);
+      } else if (typeof body === 'string') {
+        xhr.send(body);
+      } else {
+        xhr.send(JSON.stringify(body));
+      }
+    } else {
+      xhr.send();
+    }
   });
 }
 
+/* ── Auth guards ──────────────────────────────────────────────────────── */
 function requireAuth() {
   if (!isLoggedIn()) { window.location.href = '/login.html'; }
 }
@@ -78,6 +137,7 @@ function redirectIfAuth() {
   if (isLoggedIn()) { window.location.href = '/index.html'; }
 }
 
+/* ── Date formatter ───────────────────────────────────────────────────── */
 function formatDate(str) {
   if (!str) return '';
   var d = new Date(str);

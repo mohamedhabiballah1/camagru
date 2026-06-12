@@ -2,10 +2,10 @@
 (function () {
   'use strict';
 
-  var form       = document.getElementById('forgotForm');
-  var sendBtn    = document.getElementById('sendBtn');
-  var emailIn    = document.getElementById('email');
-  var emailErr   = document.getElementById('emailErr');
+  var form        = document.getElementById('forgotForm');
+  var sendBtn     = document.getElementById('sendBtn');
+  var emailIn     = document.getElementById('email');
+  var emailErr    = document.getElementById('emailErr');
   var formSuccess = document.getElementById('formSuccess');
 
   var SAFE_MSG = 'If this email is registered, a reset link has been sent. Check your inbox.';
@@ -26,11 +26,9 @@
         sendBtn.textContent = 'Sending…';
       }
 
-      fetch('http://localhost:3000/api/auth/forgot-password', {
+      apiFetch('/api/auth/forgot-password', {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json', 'x-xsrf-token': getCsrfToken() },
-        body: JSON.stringify({ email: email })
+        body:   JSON.stringify({ email: email })
       })
         .then(function () {
           /* Always show the same message regardless of outcome — security */
@@ -41,7 +39,7 @@
           if (form) form.style.display = 'none';
         })
         .catch(function () {
-          /* Still show the safe message — don't leak info on network error */
+          /* Still show safe message on network error — don't leak info */
           if (formSuccess) {
             formSuccess.textContent = SAFE_MSG;
             formSuccess.classList.add('show');
@@ -53,7 +51,10 @@
 
   if (emailIn) {
     emailIn.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); if (form) form.dispatchEvent(new Event('submit')); }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (form) form.dispatchEvent(new Event('submit'));
+      }
     });
   }
 })();

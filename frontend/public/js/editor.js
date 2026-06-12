@@ -1,4 +1,4 @@
-/* editor.js — webcam, rAF canvas preview, sticker capture, sidebar */
+/* editor.js — webcam, rAF canvas preview, multi-sticker capture, sidebar */
 (function () {
   'use strict';
 
@@ -11,26 +11,49 @@
   var video         = document.getElementById('webcamVideo');
   var canvas        = document.getElementById('previewCanvas');
   var captureBtn    = document.getElementById('captureBtn');
+  var captureHint   = document.getElementById('captureHint');
   var fileInput     = document.getElementById('fileInput');
   var uploadBtn     = document.getElementById('uploadTriggerBtn');
   var stickerRow    = document.getElementById('stickerRow');
   var myPhotosPanel = document.getElementById('myPhotosPanel');
   var panelEmpty    = document.getElementById('panelEmpty');
 
-  var selectedStickerId = null;
-  var stickerImg        = null;
-  var rafId             = null;
-  var uploadedFile      = null;
-  var previewingUpload  = false;
-  var uploadImage       = null;
+  /* ── State ─────────────────────────────────────────────────── */
+  var selectedStickerIds = [];   /* array of selected sticker id numbers */
+  var stickerImageCache  = {};   /* id → Image object */
+  var rafId              = null;
+  var uploadedFile       = null;
+  var previewingUpload   = false;
+  var uploadImage        = null;
+  var webcamReady        = false;
+
+  /* ── Capture button state ───────────────────────────────────── */
+  function isCaptureReady() {
+    return webcamReady || (previewingUpload && uploadImage !== null);
+  }
+
+  function updateCaptureBtn() {
+    if (!captureBtn) return;
+    captureBtn.disabled = !isCaptureReady();
+    if (captureHint) {
+      captureHint.textContent = isCaptureReady()
+        ? 'Ready — capture with any sticker (or none)'
+        : 'Start webcam or upload a photo first';
+    }
+  }
 
   /* ── Webcam ────────────────────────────────────────────────── */
   function startWebcam() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (canvas) canvas.style.background = '#111';
+      return;
+    }
     navigator.mediaDevices.getUserMedia({ video: true, audio: false })
       .then(function (stream) {
         video.srcObject = stream;
         video.play();
+        webcamReady = true;
+        updateCaptureBtn();
         startRaf();
       })
       .catch(function () {
@@ -65,7 +88,7 @@
     canvas.width  = 512;
     canvas.height = 512;
 
-    /* Mirror video (selfie) */
+    /* Mirror video for selfie view */
     if (source === video) {
       ctx.save();
       ctx.translate(512, 0);
@@ -74,13 +97,24 @@
     ctx.drawImage(source, sx, sy, size, size, 0, 0, 512, 512);
     if (source === video) ctx.restore();
 
-    /* Overlay sticker */
-    if (stickerImg && stickerImg.complete && selectedStickerId) {
-      ctx.drawImage(stickerImg, 0, 0, 512, 512);
+    /* Draw all selected stickers on top */
+    for (var s = 0; s < selectedStickerIds.length; s++) {
+      var img = stickerImageCache[selectedStickerIds[s]];
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, 0, 0, 512, 512);
+      }
     }
   }
 
-  /* ── Build sticker list ─────────────────────────────────────── */
+  /* ── Sticker image cache ────────────────────────────────────── */
+  function loadStickerImage(id) {
+    if (stickerImageCache[id]) return;
+    var img = new Image();
+    img.src = STICKER_BASE + id + '.png';
+    stickerImageCache[id] = img;
+  }
+
+  /* ── Build sticker list (multi-select toggle) ───────────────── */
   function buildStickerRow() {
     if (!stickerRow) return;
     stickerRow.innerHTML = '';
@@ -91,33 +125,24 @@
         img.alt = 'Sticker ' + id;
         img.className = 'sticker-item';
         img.setAttribute('data-id', String(id));
-        img.addEventListener('click', function () { selectSticker(id, img); });
+        img.addEventListener('click', function () { toggleSticker(id, img); });
         stickerRow.appendChild(img);
       })(i);
     }
   }
 
-  function selectSticker(id, el) {
-    selectedStickerId = id;
-
-    /* visual selection */
-    var items = stickerRow.querySelectorAll('.sticker-item');
-    for (var i = 0; i < items.length; i++) {
-      items[i].classList.remove('selected');
+  function toggleSticker(id, el) {
+    var idx = selectedStickerIds.indexOf(id);
+    if (idx !== -1) {
+      /* Deselect */
+      selectedStickerIds.splice(idx, 1);
+      el.classList.remove('selected');
+    } else {
+      /* Select */
+      selectedStickerIds.push(id);
+      el.classList.add('selected');
+      loadStickerImage(id);
     }
-    el.classList.add('selected');
-
-    /* load sticker image for canvas */
-    var img = new Image();
-    img.src = STICKER_BASE + id + '.png';
-    img.onload = function () { stickerImg = img; };
-
-    /* enable capture */
-    if (captureBtn) captureBtn.disabled = false;
-
-    /* update hint */
-    var hint = captureBtn ? captureBtn.parentNode.querySelector('div:last-child div:last-child') : null;
-    if (hint) hint.textContent = '';
   }
 
   /* ── Upload from disk ───────────────────────────────────────── */
@@ -132,10 +157,10 @@
       var file = e.target.files[0];
       if (!file) return;
 
-      /* Validate type + size */
-      var allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-      var ext = file.name.split('.').pop().toLowerCase();
+      var allowed    = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+      var ext        = file.name.split('.').pop().toLowerCase();
       var allowedExt = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+
       if (allowed.indexOf(file.type) === -1 || allowedExt.indexOf(ext) === -1) {
         showToast('Only JPEG, PNG, GIF, and WebP images are allowed.', 'error');
         fileInput.value = '';
@@ -149,6 +174,7 @@
 
       uploadedFile     = file;
       previewingUpload = true;
+      updateCaptureBtn();
 
       var reader = new FileReader();
       reader.onload = function (ev) {
@@ -166,7 +192,7 @@
   /* ── Capture ────────────────────────────────────────────────── */
   if (captureBtn) {
     captureBtn.addEventListener('click', function () {
-      if (!selectedStickerId) return;
+      if (!isCaptureReady()) return;
       doCapture();
     });
   }
@@ -177,18 +203,18 @@
       captureBtn.classList.add('loading');
     }
 
-    /* draw a clean frame (no sticker) for upload — server adds sticker */
-    var cleanCanvas = document.createElement('canvas');
+    /* Render a clean frame (no stickers) for the server upload */
+    var cleanCanvas   = document.createElement('canvas');
     cleanCanvas.width  = 512;
     cleanCanvas.height = 512;
     var ctx = cleanCanvas.getContext('2d');
 
     var source = (previewingUpload && uploadImage) ? uploadImage : video;
-    var sw   = source.videoWidth  || source.naturalWidth  || 512;
-    var sh   = source.videoHeight || source.naturalHeight || 512;
-    var size = Math.min(sw, sh);
-    var sx   = (sw - size) / 2;
-    var sy   = (sh - size) / 2;
+    var sw     = source.videoWidth  || source.naturalWidth  || 512;
+    var sh     = source.videoHeight || source.naturalHeight || 512;
+    var size   = Math.min(sw, sh);
+    var sx     = (sw - size) / 2;
+    var sy     = (sh - size) / 2;
 
     if (source === video) {
       ctx.save();
@@ -211,21 +237,20 @@
   function uploadPhoto(blob) {
     var fd = new FormData();
     fd.append('photo', uploadedFile || blob, 'capture.jpg');
-    fd.append('stickerId', String(selectedStickerId));
 
-    var token = getToken();
-    var headers = { 'x-xsrf-token': getCsrfToken() };
-    if (token) headers['Authorization'] = 'Bearer ' + token;
+    /* Send all selected sticker IDs — use [] suffix so PHP receives an array */
+    for (var s = 0; s < selectedStickerIds.length; s++) {
+      fd.append('sticker_ids[]', String(selectedStickerIds[s]));
+    }
 
-    fetch('http://localhost:3000/api/images', {
-      method: 'POST',
-      headers: headers,
-      body: fd
-    })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+    apiFetch('/api/images', { method: 'POST', body: fd })
+      .then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+      })
       .then(function (res) {
         if (!res.ok) {
           showToast(res.data.message || 'Upload failed.', 'error');
+          resetCaptureBtn();
           return;
         }
         showToast('Photo saved!', 'success');
@@ -244,14 +269,12 @@
 
   function resetCaptureBtn() {
     if (captureBtn) {
-      captureBtn.disabled = !selectedStickerId;
       captureBtn.classList.remove('loading');
     }
+    updateCaptureBtn();
   }
 
   /* ── Side panel thumbnails ──────────────────────────────────── */
-  /* Both prependThumb and loadMyPhotos insert .thumb-item into #myPhotosPanel directly */
-
   function getThumbContainer() {
     var grid = document.getElementById('thumbGrid');
     if (!grid) {
@@ -275,7 +298,7 @@
     wrap.className = 'thumb-item';
 
     var photo = document.createElement('img');
-    photo.src = 'http://localhost:3000' + img.image_url;
+    photo.src = API + img.image_url;
     photo.alt = '';
 
     var delBtn = document.createElement('button');
@@ -297,14 +320,16 @@
     apiFetch('/api/images/' + id, { method: 'DELETE' })
       .then(function (r) {
         if (r.ok) {
-          wrap.remove();
+          if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
           showToast('Photo deleted.', 'success');
           var grid = document.getElementById('thumbGrid');
           if (grid && grid.children.length === 0) {
             if (panelEmpty) panelEmpty.style.display = '';
           }
         } else {
-          return r.json().then(function (d) { showToast(d.message || 'Delete failed.', 'error'); });
+          return r.json().then(function (d) {
+            showToast(d.message || 'Delete failed.', 'error');
+          });
         }
       })
       .catch(function () { showToast('Delete failed.', 'error'); });
@@ -318,12 +343,15 @@
         if (!images.length) return;
         if (panelEmpty) panelEmpty.style.display = 'none';
         var grid = getThumbContainer();
-        images.forEach(function (img) { grid.appendChild(buildThumb(img)); });
+        for (var i = 0; i < images.length; i++) {
+          grid.appendChild(buildThumb(images[i]));
+        }
       })
       .catch(function () {});
   }
 
   /* ── Init ───────────────────────────────────────────────────── */
+  updateCaptureBtn();
   buildStickerRow();
   startWebcam();
   loadMyPhotos();

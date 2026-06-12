@@ -2,18 +2,18 @@
 (function () {
   'use strict';
 
-  var params    = new URLSearchParams(window.location.search);
-  var resetToken = params.get('token');
+  /* getQueryParam is defined in utils.js (FF41/Chrome46-safe) */
+  var resetToken = getQueryParam('token');
 
-  var form       = document.getElementById('resetForm');
-  var resetBtn   = document.getElementById('resetBtn');
-  var togglePwd  = document.getElementById('togglePwd');
-  var newPwdIn   = document.getElementById('newPassword');
-  var confirmIn  = document.getElementById('confirmPassword');
-  var newPwdErr  = document.getElementById('newPwdErr');
-  var confirmErr = document.getElementById('confirmErr');
-  var formError  = document.getElementById('formError');
-  var formSuccess = document.getElementById('formSuccess');
+  var form         = document.getElementById('resetForm');
+  var resetBtn     = document.getElementById('resetBtn');
+  var togglePwd    = document.getElementById('togglePwd');
+  var newPwdIn     = document.getElementById('newPassword');
+  var confirmIn    = document.getElementById('confirmPassword');
+  var newPwdErr    = document.getElementById('newPwdErr');
+  var confirmErr   = document.getElementById('confirmErr');
+  var formError    = document.getElementById('formError');
+  var formSuccess  = document.getElementById('formSuccess');
   var strengthSegs = [
     document.getElementById('seg0'),
     document.getElementById('seg1'),
@@ -44,10 +44,11 @@
   if (newPwdIn) {
     newPwdIn.addEventListener('input', function () {
       var score = scorePassword(newPwdIn.value);
-      strengthSegs.forEach(function (seg, i) {
-        if (!seg) return;
+      for (var i = 0; i < strengthSegs.length; i++) {
+        var seg = strengthSegs[i];
+        if (!seg) continue;
         seg.style.background = i < score ? STRENGTH_COLORS[score] : '';
-      });
+      }
     });
   }
 
@@ -87,13 +88,13 @@
         resetBtn.textContent = 'Resetting…';
       }
 
-      fetch('http://localhost:3000/api/auth/reset-password', {
+      apiFetch('/api/auth/reset-password', {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json', 'x-xsrf-token': getCsrfToken() },
-        body: JSON.stringify({ token: resetToken, newPassword: newPassword })
+        body:   JSON.stringify({ token: resetToken, newPassword: newPassword })
       })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (r) {
+          return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+        })
         .then(function (res) {
           if (!res.ok) {
             if (formError) {

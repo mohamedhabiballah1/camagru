@@ -1,16 +1,21 @@
 /* navbar.js — load components/navbar.html + components/footer.html, wire auth state */
 (function () {
 
+  /* XHR helper for loading local HTML components (does NOT go to API) */
   function loadComponent(url, placeholderId, cb) {
     var el = document.getElementById(placeholderId);
     if (!el) { if (cb) cb(); return; }
-    fetch(url)
-      .then(function (r) { return r.text(); })
-      .then(function (html) {
-        el.innerHTML = html;
-        if (cb) cb();
-      })
-      .catch(function () { if (cb) cb(); });
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status === 200) {
+        el.innerHTML = xhr.responseText;
+      }
+      if (cb) cb();
+    };
+    xhr.onerror = function () { if (cb) cb(); };
+    xhr.send();
   }
 
   function getCurrentPage() {
@@ -24,8 +29,8 @@
   }
 
   function wireNavbar() {
-    var token    = typeof getToken === 'function' ? getToken() : localStorage.getItem('token');
-    var user     = null;
+    var token = typeof getToken === 'function' ? getToken() : localStorage.getItem('token');
+    var user  = null;
     try { user = JSON.parse(localStorage.getItem('user') || 'null'); } catch (e) {}
 
     var authUser = document.getElementById('nav-auth-user');
@@ -38,7 +43,7 @@
 
     var page = getCurrentPage();
 
-    /* active link */
+    /* Active link highlight */
     var allLinks = document.querySelectorAll('.nav-link[data-page]');
     for (var i = 0; i < allLinks.length; i++) {
       if (allLinks[i].getAttribute('data-page') === page) {
@@ -46,19 +51,19 @@
       }
     }
 
-    /* auth state */
+    /* Auth state */
     if (token && user) {
       if (authUser) authUser.style.display = '';
       if (guestEl)  guestEl.style.display  = 'none';
-      if (userEl)   userEl.style.display    = '';
-      if (display)  display.textContent = user.username || '';
+      if (userEl)   userEl.style.display   = '';
+      if (display)  display.textContent    = user.username || '';
     } else {
       if (authUser) authUser.style.display = 'none';
       if (guestEl)  guestEl.style.display  = '';
-      if (userEl)   userEl.style.display    = 'none';
+      if (userEl)   userEl.style.display   = 'none';
     }
 
-    /* logout */
+    /* Logout */
     if (logoutBtn) {
       logoutBtn.addEventListener('click', function () {
         localStorage.clear();
@@ -66,7 +71,7 @@
       });
     }
 
-    /* hamburger */
+    /* Hamburger */
     if (hamburger && links) {
       hamburger.addEventListener('click', function () {
         var open = links.classList.toggle('open');

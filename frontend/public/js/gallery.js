@@ -35,7 +35,7 @@
     var pag = document.getElementById('pagination');
     if (pag) pag.innerHTML = '';
 
-    fetch('http://localhost:3000/api/images?page=' + page, { credentials: 'include' })
+    apiFetch('/api/images?page=' + page)
       .then(function (r) { return r.json(); })
       .then(function (data) {
         currentPage = data.page || page;
@@ -58,7 +58,9 @@
           return;
         }
 
-        images.forEach(function (img) { grid.appendChild(buildCard(img)); });
+        for (var i = 0; i < images.length; i++) {
+          grid.appendChild(buildCard(images[i]));
+        }
         renderPagination(currentPage, totalPages);
       })
       .catch(function () {
@@ -78,16 +80,14 @@
     var card = document.createElement('div');
     card.className = 'img-card';
 
-    /* photo */
     var photoDiv = document.createElement('div');
     photoDiv.className = 'img-card-photo';
 
     var image = document.createElement('img');
-    image.src = 'http://localhost:3000' + img.image_url;
+    image.src = API + img.image_url;
     image.alt = '';
     image.loading = 'lazy';
 
-    /* author badge */
     var badge = document.createElement('div');
     badge.className = 'img-card-badge';
 
@@ -100,11 +100,9 @@
 
     badge.appendChild(av);
     badge.appendChild(uname);
-
     photoDiv.appendChild(image);
     photoDiv.appendChild(badge);
 
-    /* footer */
     var footer = document.createElement('div');
     footer.className = 'img-card-footer';
 
@@ -128,7 +126,6 @@
 
     footer.appendChild(likeSpan);
     footer.appendChild(commSpan);
-
     card.appendChild(photoDiv);
     card.appendChild(footer);
 
@@ -204,20 +201,20 @@
   function openModal(img) {
     openImageId = img.id;
 
-    var backdrop  = document.getElementById('imageModal');
-    var imgEl     = document.getElementById('modalImg');
-    var author    = document.getElementById('modalAuthor');
-    var dateEl    = document.getElementById('modalDate');
-    var avatar    = document.getElementById('modalAvatar');
-    var likeCnt   = document.getElementById('modalLikeCount');
-    var commCnt   = document.getElementById('modalCommentCount');
-    var form      = document.getElementById('modalCommentForm');
-    var likeBtn   = document.getElementById('modalLikeBtn');
+    var backdrop = document.getElementById('imageModal');
+    var imgEl    = document.getElementById('modalImg');
+    var author   = document.getElementById('modalAuthor');
+    var dateEl   = document.getElementById('modalDate');
+    var avatar   = document.getElementById('modalAvatar');
+    var likeCnt  = document.getElementById('modalLikeCount');
+    var commCnt  = document.getElementById('modalCommentCount');
+    var form     = document.getElementById('modalCommentForm');
+    var likeBtn  = document.getElementById('modalLikeBtn');
 
-    if (imgEl)   imgEl.src = 'http://localhost:3000' + img.image_url;
-    if (author)  author.textContent = img.username || 'Unknown';
-    if (avatar)  avatar.textContent = img.username ? img.username.charAt(0).toUpperCase() : '?';
-    if (dateEl)  dateEl.textContent = formatDate(img.created_at);
+    if (imgEl)   imgEl.src = API + img.image_url;
+    if (author)  author.textContent  = img.username || 'Unknown';
+    if (avatar)  avatar.textContent  = img.username ? img.username.charAt(0).toUpperCase() : '?';
+    if (dateEl)  dateEl.textContent  = formatDate(img.created_at);
     if (likeCnt) likeCnt.textContent = String(img.likes_count || 0);
     if (commCnt) commCnt.textContent = String(img.comments_count || 0);
 
@@ -265,7 +262,7 @@
     if (!list) return;
     list.innerHTML = '';
 
-    fetch('http://localhost:3000/api/images/' + imageId + '/comments', { credentials: 'include' })
+    apiFetch('/api/images/' + imageId + '/comments')
       .then(function (r) { return r.json(); })
       .then(function (data) {
         var comments = data.comments || [];
@@ -276,7 +273,9 @@
           list.appendChild(p);
           return;
         }
-        comments.forEach(function (c) { list.appendChild(buildComment(c)); });
+        for (var i = 0; i < comments.length; i++) {
+          list.appendChild(buildComment(comments[i]));
+        }
         list.scrollTop = list.scrollHeight;
       })
       .catch(function () {});
@@ -299,7 +298,7 @@
 
     var text = document.createElement('div');
     text.className = 'comment-text';
-    text.textContent = c.content;
+    text.textContent = c.content; /* textContent prevents XSS */
 
     var time = document.createElement('div');
     time.className = 'comment-time';
@@ -325,16 +324,20 @@
 
     apiFetch('/api/images/' + openImageId + '/comment', {
       method: 'POST',
-      body: JSON.stringify({ content: content })
+      body:   JSON.stringify({ content: content })
     })
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        if (!data.comment) { showToast(data.message || 'Failed to post comment.', 'error'); return; }
+        if (!data.comment) {
+          showToast(data.message || 'Failed to post comment.', 'error');
+          if (btn) btn.disabled = false;
+          return;
+        }
         input.value = '';
         var list = document.getElementById('modalCommentsList');
         if (list) {
           var empty = list.querySelector('.modal-no-comments');
-          if (empty) empty.remove();
+          if (empty) empty.parentNode.removeChild(empty);
           list.appendChild(buildComment(data.comment));
           list.scrollTop = list.scrollHeight;
         }
@@ -360,8 +363,7 @@
     apiFetch('/api/images/' + openImageId + '/like', { method: 'POST' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        var liked = data.liked;
-        if (liked) {
+        if (data.liked) {
           likeBtn.classList.add('liked');
           if (likeCnt) likeCnt.textContent = String(parseInt(likeCnt.textContent || '0', 10) + 1);
         } else {

@@ -49,13 +49,13 @@
 
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Signing in…'; }
 
-      fetch('http://localhost:3000/api/auth/login', {
+      apiFetch('/api/auth/login', {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json', 'x-xsrf-token': getCsrfToken() },
-        body: JSON.stringify({ username: username, password: password })
+        body:   JSON.stringify({ username: username, password: password })
       })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (r) {
+          return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+        })
         .then(function (res) {
           if (!res.ok) {
             showError(res.data.message || 'Invalid username or password.');
