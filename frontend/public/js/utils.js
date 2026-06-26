@@ -1,5 +1,5 @@
 /* utils.js — shared helpers, loaded before every page script */
-var API = 'http://localhost:3000';
+var API = 'https://camagru-31fy.onrender.com';
 
 function getToken() { return localStorage.getItem('token'); }
 function getUser() {
