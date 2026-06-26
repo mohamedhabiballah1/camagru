@@ -17,4 +17,11 @@ RUN a2enmod rewrite
 
 COPY apache.conf /etc/apache2/sites-available/000-default.conf
 
-CMD ["sh", "-c", "mkdir -p /var/www/html/uploads && chown -R www-data:www-data /var/www/html/uploads && chmod 755 /var/www/html/uploads && apache2-foreground"]
+# THIS WAS MISSING
+COPY . /var/www/html/
+
+RUN chown -R www-data:www-data /var/www/html
+
+EXPOSE 80
+
+CMD ["sh", "-c", "mkdir -p /var/www/html/uploads && chown -R www-data:www-data /var/www/html/uploads && apache2-foreground"]
