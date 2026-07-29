@@ -139,30 +139,46 @@
     if (!el || total <= 1) return;
     el.innerHTML = '';
 
-    var prev = document.createElement('button');
-    prev.className = 'page-btn';
-    prev.textContent = 'Prev';
-    prev.disabled = page <= 1;
-    prev.addEventListener('click', function () { loadGallery(page - 1); });
-    el.appendChild(prev);
-
-    for (var i = 1; i <= total; i++) {
-      (function (p) {
-        var btn = document.createElement('button');
-        btn.className = 'page-btn' + (p === page ? ' active' : '');
-        btn.textContent = String(p);
-        btn.disabled = (p === page);
-        btn.addEventListener('click', function () { loadGallery(p); });
-        el.appendChild(btn);
-      })(i);
+    function addBtn(label, targetPage, opts) {
+      opts = opts || {};
+      var btn = document.createElement('button');
+      btn.className = 'page-btn' + (opts.active ? ' active' : '');
+      btn.textContent = label;
+      btn.disabled = !!opts.disabled;
+      if (!opts.disabled) {
+        btn.addEventListener('click', function () { loadGallery(targetPage); });
+      }
+      el.appendChild(btn);
     }
 
-    var next = document.createElement('button');
-    next.className = 'page-btn';
-    next.textContent = 'Next';
-    next.disabled = page >= total;
-    next.addEventListener('click', function () { loadGallery(page + 1); });
-    el.appendChild(next);
+    function addEllipsis() {
+      var span = document.createElement('span');
+      span.className = 'page-ellipsis';
+      span.textContent = '…';
+      el.appendChild(span);
+    }
+
+    addBtn('Prev', page - 1, { disabled: page <= 1 });
+
+    /* windowed page numbers: first, last, and a small range around current */
+    var windowSize = 1;
+    var pages = [];
+    pages.push(1);
+    for (var i = page - windowSize; i <= page + windowSize; i++) {
+      if (i > 1 && i < total) pages.push(i);
+    }
+    if (total > 1) pages.push(total);
+
+    var lastShown = 0;
+    for (var j = 0; j < pages.length; j++) {
+      var p = pages[j];
+      if (p <= lastShown) continue;
+      if (lastShown && p > lastShown + 1) addEllipsis();
+      addBtn(String(p), p, { active: p === page, disabled: p === page });
+      lastShown = p;
+    }
+
+    addBtn('Next', page + 1, { disabled: page >= total });
   }
 
   /* ── Modal wiring ──────────────────────────────────────────── */

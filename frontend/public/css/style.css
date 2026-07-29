@@ -655,8 +655,14 @@ input:checked + .toggle-track::before { transform: translateX(18px); }
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 4px;
   margin-top: 32px;
+}
+.page-ellipsis {
+  padding: 6px 4px;
+  color: var(--text-muted);
+  font-size: 13px;
 }
 .page-btn {
   padding: 6px 12px;
@@ -867,8 +873,8 @@ input:checked + .toggle-track::before { transform: translateX(18px); }
    ================================================================ */
 .editor-layout {
   display: flex;
-  height: calc(100vh - 56px);
-  overflow: hidden;
+  flex: 1;
+  min-height: 0;
 }
 
 .editor-main {
@@ -1077,7 +1083,7 @@ input:checked + .toggle-track::before { transform: translateX(18px); }
 }
 .profile-info { flex: 1; min-width: 0; }
 .profile-username { font-size: 17px; font-weight: 700; color: var(--text-primary); }
-.profile-email { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+.profile-email { font-size: 13px; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; }
 
 .profile-section {
   background: var(--bg-card);
@@ -1114,7 +1120,7 @@ input:checked + .toggle-track::before { transform: translateX(18px); }
   width: 80px;
   flex-shrink: 0;
 }
-.profile-row-val { flex: 1; font-size: 14px; color: var(--text-primary); min-width: 0; }
+.profile-row-val { flex: 1; font-size: 14px; color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; }
 
 .profile-inline-form {
   padding: 12px 20px 16px;

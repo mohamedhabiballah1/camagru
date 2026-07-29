@@ -400,4 +400,7 @@
   .demo-grid { grid-template-columns: repeat(2, 1fr); }
   .hero-land { padding: 72px 18px 88px; }
   .demo-section { padding: 48px 16px; border-radius: 20px; }
+  .land-section { padding: 56px 18px; }
+  .land-head { margin-bottom: 36px; }
+  .mock-grid { grid-template-columns: repeat(2, 1fr); }
 }
