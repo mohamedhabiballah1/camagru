@@ -71,18 +71,31 @@
       });
     }
 
-    /* Hamburger */
+    /* Hamburger — opens a right-side mobile drawer with a dimmed backdrop */
+    var backdrop = document.getElementById('navBackdrop');
+    var hamburgerIcon = hamburger ? hamburger.querySelector('i') : null;
+
+    function setMenuOpen(open) {
+      if (links)    links.classList.toggle('open', open);
+      if (backdrop) backdrop.classList.toggle('open', open);
+      if (hamburger) hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (hamburgerIcon) hamburgerIcon.className = open ? 'ti ti-x' : 'ti ti-menu-2';
+      document.body.classList.toggle('nav-open', open);
+    }
+
     if (hamburger && links) {
       hamburger.addEventListener('click', function () {
-        var open = links.classList.toggle('open');
-        hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        setMenuOpen(!links.classList.contains('open'));
       });
-      document.addEventListener('click', function (e) {
-        var navbar = document.getElementById('navbar');
-        if (navbar && !navbar.contains(e.target)) {
-          links.classList.remove('open');
-          hamburger.setAttribute('aria-expanded', 'false');
-        }
+      if (backdrop) {
+        backdrop.addEventListener('click', function () { setMenuOpen(false); });
+      }
+      var navLinkEls = links.querySelectorAll('a, button');
+      for (var n = 0; n < navLinkEls.length; n++) {
+        navLinkEls[n].addEventListener('click', function () { setMenuOpen(false); });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setMenuOpen(false);
       });
     }
   }
