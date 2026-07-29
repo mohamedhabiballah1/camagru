@@ -20,6 +20,11 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.gallery-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -18px rgba(17,17,17,.22);
 }
 
 .gallery-card img.card-image {
@@ -27,7 +32,9 @@
   aspect-ratio: 1 / 1;
   object-fit: cover;
   display: block;
+  transition: transform 0.4s ease;
 }
+.gallery-card:hover img.card-image { transform: scale(1.04); }
 
 .card-footer {
   padding: 10px 12px;

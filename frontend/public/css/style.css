@@ -44,6 +44,14 @@ body {
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
+  animation: pageFadeIn 0.35s ease both;
+}
+@keyframes pageFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body { animation: none; }
 }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
@@ -245,17 +253,18 @@ main { flex: 1; }
   font-weight: 500;
   border: none;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s, transform 0.15s ease;
   white-space: nowrap;
   font-family: var(--font);
   line-height: 1;
 }
+.btn:active { transform: scale(0.97); }
 
 .btn-primary {
   background: var(--accent);
   color: #fff;
 }
-.btn-primary:hover { background: #5a39d6; }
+.btn-primary:hover { background: #5a39d6; transform: translateY(-1px); }
 .btn-primary:disabled {
   background: var(--accent-disabled);
   cursor: not-allowed;
