@@ -128,36 +128,31 @@ class ImageController {
             $validIds[] = $cleanId;
         }
 
-        /* Ensure uploads directory exists */
-        if (!is_dir(UPLOADS_PATH)) {
-            mkdir(UPLOADS_PATH, 0755, true);
-        }
-
-        $filename = bin2hex(random_bytes(16)) . '.jpg';
-        $savePath = UPLOADS_PATH . $filename;
-
-        if (!imagejpeg($base, $savePath, 90)) {
-            imagedestroy($base);
-            Response::json(['message' => 'Failed to save image.'], 500);
-        }
+        /* ── Demo mode: composite in-memory only, never persisted ──────────
+           This is a school-project demo deployment. Photo capture / sticker
+           compositing runs for real, but nothing is written to disk or to
+           the database — the result is returned as a data URI. */
+        ob_start();
+        imagejpeg($base, null, 90);
+        $jpegData = ob_get_clean();
         imagedestroy($base);
 
-        $imageUrl   = '/uploads/' . $filename;
-        $stickerStr = $validIds ? implode(',', $validIds) : null;
+        $dataUrl = 'data:image/jpeg;base64,' . base64_encode($jpegData);
 
-        $db   = getDB();
-        $stmt = $db->prepare(
-            'INSERT INTO images (user_id, image_url, sticker_id)
-             VALUES (?, ?, ?) RETURNING id, image_url, created_at'
-        );
-        $stmt->execute([(int)$user['id'], $imageUrl, $stickerStr]);
-        $image = $stmt->fetch();
-
-        Response::json(['image' => $image], 201);
+        Response::json([
+            'image' => [
+                'id'         => null,
+                'image_url'  => $dataUrl,
+                'created_at' => gmdate('c'),
+            ],
+            'demo' => true,
+        ], 201);
     }
 
     /* ── DELETE /api/images/:id ──────────────────────────────── */
     public static function deleteImage($imageId, $user) {
+        Response::json(['message' => 'Deleting photos is disabled in this demo — accounts are shared with other visitors.'], 403);
+
         $db   = getDB();
         $stmt = $db->prepare('SELECT * FROM images WHERE id = ? AND user_id = ?');
         $stmt->execute([(int)$imageId, (int)$user['id']]);

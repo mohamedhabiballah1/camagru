@@ -1,0 +1,21 @@
+<svg width="190" height="40" viewBox="0 0 190 40" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="cg-fill2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c5cff"/>
+      <stop offset="1" stop-color="#5a35e8"/>
+    </linearGradient>
+    <clipPath id="cg-clip2">
+      <rect x="2" y="2" width="36" height="36" rx="11.5"/>
+    </clipPath>
+  </defs>
+
+  <rect x="2" y="2" width="36" height="36" rx="11.5" fill="url(#cg-fill2)"/>
+  <g clip-path="url(#cg-clip2)">
+    <path d="M27 2 H38 V13 C30.5 13 27 8 27 2 Z" fill="#f0eeff" opacity="0.92"/>
+  </g>
+  <circle cx="18.5" cy="22.5" r="9" fill="none" stroke="#ffffff" stroke-width="2.6"/>
+  <circle cx="18.5" cy="22.5" r="3.8" fill="#ffffff"/>
+  <path d="M13.5 10.5h10a2 2 0 0 1 2 2v1h-14v-1a2 2 0 0 1 2-2z" fill="#ffffff"/>
+
+  <text x="48" y="27" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="21" font-weight="700" fill="#111111">Cama<tspan fill="#6c47ff">gru</tspan></text>
+</svg>

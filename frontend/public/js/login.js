@@ -25,6 +25,18 @@
     if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Sign in'; }
   }
 
+  /* ── Prefill from demo account links (?u=&p=&auto=1) ─────────── */
+  var prefillUser = getQueryParam('u');
+  var prefillPass = getQueryParam('p');
+  if (prefillUser && usernameIn) usernameIn.value = prefillUser;
+  if (prefillPass && passwordIn) passwordIn.value = prefillPass;
+  if (prefillUser && prefillPass && getQueryParam('auto') === '1' && form) {
+    setTimeout(function () {
+      if (form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event('submit', { cancelable: true }));
+    }, 150);
+  }
+
   /* ── Show/hide password ─────────────────────────────────────── */
   if (togglePwd && passwordIn) {
     togglePwd.addEventListener('click', function () {
@@ -69,7 +81,7 @@
             email:               res.data.data.email,
             email_notifications: res.data.data.email_notifications
           }));
-          window.location.href = '/index.html';
+          window.location.href = '/gallery.html';
         })
         .catch(function () {
           showError('Could not reach the server. Please try again.');

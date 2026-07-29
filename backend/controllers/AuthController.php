@@ -3,6 +3,8 @@ class AuthController {
 
     /* ── POST /api/auth/register ─────────────────────────────── */
     public static function register($body) {
+        Response::json(['message' => 'Registration is disabled in this demo. Please use one of the provided test accounts.'], 403);
+
         $email    = trim($body['email']    ?? '');
         $username = trim($body['username'] ?? '');
         $password = $body['password']      ?? '';
@@ -139,6 +141,8 @@ class AuthController {
 
     /* ── GET /api/auth/verify?token= ─────────────────────────── */
     public static function verifyEmail() {
+        Response::json(['message' => 'Registration is disabled in this demo.'], 403);
+
         $token = $_GET['token'] ?? '';
         if (!$token) {
             Response::json(['message' => 'Verification token missing.'], 400);
@@ -161,6 +165,8 @@ class AuthController {
 
     /* ── POST /api/auth/forgot-password ──────────────────────── */
     public static function forgotPassword($body) {
+        Response::json(['message' => 'Password reset is disabled in this demo. Use one of the provided test accounts.'], 403);
+
         $email = trim($body['email'] ?? '');
         if (!$email) {
             Response::json(['message' => 'Email is required.'], 400);
@@ -198,6 +204,8 @@ class AuthController {
 
     /* ── POST /api/auth/reset-password ───────────────────────── */
     public static function resetPassword($body) {
+        Response::json(['message' => 'Password reset is disabled in this demo.'], 403);
+
         $token       = $body['token']       ?? '';
         $newPassword = $body['newPassword'] ?? '';
 

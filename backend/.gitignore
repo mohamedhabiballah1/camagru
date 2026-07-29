@@ -1,2 +1,4 @@
 .env
-uploads/
+uploads/*
+!uploads/seed
+!uploads/seed/**

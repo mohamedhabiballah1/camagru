@@ -8,6 +8,7 @@ services:
       - ./backend:/var/www/html
       - ./frontend/public/assets/overlays:/var/www/html/stickers:ro
       - uploads_data:/var/www/html/uploads
+      - ./backend/uploads/seed:/var/www/html/uploads/seed:ro
     env_file:
       - ./backend/.env
     depends_on:

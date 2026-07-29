@@ -20,6 +20,8 @@ class UserController {
 
     /* ── PUT /api/user/update ──────────────────────────────── */
     public static function updateUser($user, $body) {
+        Response::json(['message' => 'Profile editing is disabled in this demo — accounts are shared with other visitors.'], 403);
+
         $username = trim($body['username'] ?? '');
         $email    = trim($body['email']    ?? '');
 
@@ -49,6 +51,8 @@ class UserController {
 
     /* ── POST /api/user/change-password ───────────────────── */
     public static function changePassword($user, $body) {
+        Response::json(['message' => 'Password changes are disabled in this demo — accounts are shared with other visitors.'], 403);
+
         $currentPassword = $body['currentPassword'] ?? '';
         $newPassword     = $body['newPassword']     ?? '';
 

@@ -3,89 +3,216 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Camagru — Gallery</title>
+  <title>Camagru — Capture, sticker, share your webcam photos</title>
+  <meta name="description" content="Camagru is a 42/1337 school project: an Instagram-like webcam sticker photo app built with PHP, PostgreSQL and vanilla JS. Try the live demo with a test account." />
+  <link rel="icon" href="/assets/brand/favicon-32.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
 </head>
 <body>
 
+<div id="demo-banner-placeholder"></div>
 <div id="nav-placeholder"></div>
 
-<main>
-  <section class="hero">
-    <div class="container">
-      <div class="hero-badge"><i class="ti ti-camera"></i> Webcam sticker app</div>
-      <h1>Share Your<br>Creative Shots</h1>
-      <p class="hero-sub">Capture moments with fun sticker overlays and share them with the world.</p>
-      <div class="hero-cta" id="heroCta">
-        <a href="/register.html" class="btn btn-primary">Get started</a>
-        <a href="/login.html"    class="btn btn-secondary">Sign in</a>
-      </div>
+<main class="landing-main">
+
+  <!-- ── Hero ─────────────────────────────────────────────────── -->
+  <section class="hero-land">
+    <img src="/assets/brand/logo-mark.svg" alt="Camagru" class="hero-mark" />
+    <div class="hero-badge"><i class="ti ti-school"></i> 42 / 1337 school project</div>
+    <h1>Your webcam.<br />Your stickers.<br /><span class="grad">One shared gallery.</span></h1>
+    <p class="hero-sub-land">
+      Camagru turns your webcam into a sticker photo booth — capture a shot, layer on overlays,
+      then share it to a public gallery where people can like and comment. Built from scratch
+      with a hand-rolled PHP backend, no frameworks allowed.
+    </p>
+    <div class="hero-cta-land">
+      <a href="#demo-accounts" class="btn btn-primary">Try the live demo</a>
+      <a href="/gallery.html" class="btn btn-secondary">Browse the gallery</a>
+    </div>
+
+    <div class="fact-strip">
+      <span class="fact-chip"><i class="ti ti-brand-php"></i> PHP 8.2, zero frameworks</span>
+      <span class="fact-chip"><i class="ti ti-database"></i> PostgreSQL</span>
+      <span class="fact-chip"><i class="ti ti-photo"></i> GD image compositing</span>
+      <span class="fact-chip"><i class="ti ti-brand-docker"></i> Dockerized</span>
     </div>
   </section>
 
-  <section class="gallery-section">
-    <div class="container">
-      <div class="gallery-info-banner hidden" id="guestBanner">
-        <i class="ti ti-info-circle"></i>
-        <a href="/login.html">Sign in</a>&nbsp;to like and comment on photos.
+  <!-- ── About ────────────────────────────────────────────────── -->
+  <section class="land-section tight">
+    <div class="about-split">
+      <div class="reveal">
+        <div class="land-kicker">What is this?</div>
+        <h2>A school-grade clone of the classic 42 &ldquo;Camagru&rdquo; subject.</h2>
+        <p>
+          The brief: build a photobooth web app where users snap a webcam picture (or upload one),
+          overlay it with sticker/filter graphics, and publish it to a gallery the whole community
+          can browse, like and comment on — complete with account creation, email verification and
+          password recovery.
+        </p>
+        <p>
+          Every line of the backend is hand-written PHP with PDO prepared statements — no Laravel,
+          no Symfony, no Composer packages. The image compositing runs through the GD extension,
+          and the whole stack ships in Docker containers for the backend, frontend and database.
+        </p>
+        <ul>
+          <li><i class="ti ti-check"></i> Webcam capture &amp; file upload, center-cropped to a 512&times;512 canvas</li>
+          <li><i class="ti ti-check"></i> Sticker overlays alpha-blended server-side with GD</li>
+          <li><i class="ti ti-check"></i> Public paginated gallery with likes &amp; comments</li>
+          <li><i class="ti ti-check"></i> JWT auth, bcrypt hashing, sanitized output everywhere</li>
+        </ul>
       </div>
 
-      <div class="gallery-grid" id="galleryGrid">
-        <div class="gallery-loading">Loading photos…</div>
-      </div>
-
-      <div class="pagination" id="pagination"></div>
-    </div>
-  </section>
-</main>
-
-<!-- Image detail modal -->
-<div class="modal-backdrop" id="imageModal" role="dialog" aria-modal="true" aria-label="Image detail">
-  <div class="modal" style="position:relative;">
-    <button class="modal-close" id="modalClose" aria-label="Close"><i class="ti ti-x"></i></button>
-
-    <div class="modal-image-col">
-      <img id="modalImg" src="" alt="Full size photo" />
-    </div>
-
-    <aside class="modal-side">
-      <div class="modal-header">
-        <div class="modal-avatar" id="modalAvatar"></div>
-        <div>
-          <div class="modal-author" id="modalAuthor"></div>
-          <div class="modal-date"   id="modalDate"></div>
+      <div class="reveal">
+        <div class="mock-browser">
+          <div class="mock-bar">
+            <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+            <span class="mock-url">camagru.app/gallery</span>
+          </div>
+          <div class="mock-grid">
+            <div class="mock-card"><span class="mock-ring"></span></div>
+            <div class="mock-card"><span class="mock-ring"></span></div>
+            <div class="mock-card"><span class="mock-ring"></span></div>
+            <div class="mock-card"><span class="mock-ring"></span></div>
+            <div class="mock-card"><span class="mock-ring"></span></div>
+            <div class="mock-card"><span class="mock-ring"></span></div>
+          </div>
+          <div class="mock-foot">
+            <span><i class="ti ti-heart"></i> 128 likes</span>
+            <span><i class="ti ti-message-circle"></i> 34 comments</span>
+          </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="modal-actions">
-        <button class="modal-like-btn" id="modalLikeBtn" disabled>
-          <i class="ti ti-heart" id="modalHeartIcon"></i>
-          <span id="modalLikeCount">0</span>
-        </button>
-        <span class="card-stat">
-          <i class="ti ti-message-circle"></i>
-          <span id="modalCommentCount">0</span>
-        </span>
+  <!-- ── Features ─────────────────────────────────────────────── -->
+  <section class="land-section">
+    <div class="land-head reveal">
+      <div class="land-kicker">Features</div>
+      <h2>Everything a photo social app needs</h2>
+      <p>Scoped to the 42 subject requirements, implemented end to end.</p>
+    </div>
+
+    <div class="bento reveal-stagger">
+      <div class="bento-card reveal-item">
+        <div class="bento-icon"><i class="ti ti-camera"></i></div>
+        <h3>Webcam capture</h3>
+        <p>Snap directly from your camera or upload a file — both go through the same compositing pipeline.</p>
+      </div>
+      <div class="bento-card reveal-item">
+        <div class="bento-icon"><i class="ti ti-mood-smile"></i></div>
+        <h3>Sticker overlays</h3>
+        <p>Pick from a library of PNG overlays, layered and alpha-blended server-side at full resolution.</p>
+      </div>
+      <div class="bento-card reveal-item">
+        <div class="bento-icon"><i class="ti ti-layout-grid"></i></div>
+        <h3>Public gallery</h3>
+        <p>Every published photo lands in a paginated gallery, newest first, five per page.</p>
+      </div>
+      <div class="bento-card reveal-item">
+        <div class="bento-icon"><i class="ti ti-heart"></i></div>
+        <h3>Likes &amp; comments</h3>
+        <p>Real-time-feeling interactions backed by simple, honest SQL — no sockets required.</p>
+      </div>
+      <div class="bento-card reveal-item">
+        <div class="bento-icon"><i class="ti ti-mail"></i></div>
+        <h3>Email notifications</h3>
+        <p>Comment on someone's photo and they get notified by email — opt-out from their profile.</p>
+      </div>
+      <div class="bento-card reveal-item">
+        <div class="bento-icon"><i class="ti ti-shield-lock"></i></div>
+        <h3>Secure by default</h3>
+        <p>JWT sessions, bcrypt password hashing, and sanitized output on every rendered field.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How it works ─────────────────────────────────────────── -->
+  <section class="land-section">
+    <div class="land-head reveal">
+      <div class="land-kicker">How it works</div>
+      <h2>From webcam to gallery in three steps</h2>
+    </div>
+    <div class="steps-row reveal-stagger">
+      <div class="step-card reveal-item">
+        <div class="step-num">1</div>
+        <h3>Capture</h3>
+        <p>Take a photo with your webcam or upload one — it's center-cropped to a square canvas.</p>
+      </div>
+      <div class="step-card reveal-item">
+        <div class="step-num">2</div>
+        <h3>Composite</h3>
+        <p>Choose one or more stickers; the PHP backend blends them onto your photo with GD.</p>
+      </div>
+      <div class="step-card reveal-item">
+        <div class="step-num">3</div>
+        <h3>Share</h3>
+        <p>Your creation joins the public gallery, ready for likes and comments from everyone.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Tech stack ───────────────────────────────────────────── -->
+  <section class="land-section">
+    <div class="land-head reveal">
+      <div class="land-kicker">Under the hood</div>
+      <h2>The stack, no frameworks attached</h2>
+      <p>Built to satisfy a strict school evaluation sheet: raw PHP, PDO, and GD only.</p>
+    </div>
+    <div class="stack-row reveal-stagger">
+      <span class="stack-chip reveal-item"><span class="dot" style="background:#777bb4"></span>PHP 8.2 + Apache</span>
+      <span class="stack-chip reveal-item"><span class="dot" style="background:#336791"></span>PostgreSQL</span>
+      <span class="stack-chip reveal-item"><span class="dot" style="background:#f6821f"></span>GD image processing</span>
+      <span class="stack-chip reveal-item"><span class="dot" style="background:#f7df1e"></span>Vanilla JavaScript</span>
+      <span class="stack-chip reveal-item"><span class="dot" style="background:#009639"></span>Nginx</span>
+      <span class="stack-chip reveal-item"><span class="dot" style="background:#2496ed"></span>Docker Compose</span>
+      <span class="stack-chip reveal-item"><span class="dot" style="background:#6c47ff"></span>JWT auth</span>
+      <span class="stack-chip reveal-item"><span class="dot" style="background:#00c7b7"></span>Deployed on Render + Vercel</span>
+    </div>
+  </section>
+
+  <!-- ── Demo accounts ────────────────────────────────────────── -->
+  <section class="land-section" id="demo-accounts">
+    <div class="demo-section reveal">
+      <div class="land-head" style="margin-bottom:40px;">
+        <div class="land-kicker">Try it yourself</div>
+        <h2>Sign in with a test account</h2>
+        <p>
+          Registration is disabled for this demo, so pick any of these five shared test accounts to
+          explore the gallery, editor and profile. Photos you capture will composite live but won't
+          be saved.
+        </p>
       </div>
 
-      <div class="modal-comments" id="modalCommentsList"></div>
+      <div class="demo-grid reveal-stagger" id="demoAccountGrid">
+        <!-- filled by landing.js -->
+      </div>
+    </div>
+  </section>
 
-      <form class="modal-comment-form hidden" id="modalCommentForm">
-        <textarea id="modalCommentInput" placeholder="Add a comment…" maxlength="500"></textarea>
-        <button type="submit" class="btn btn-primary btn-sm">Post</button>
-      </form>
-    </aside>
-  </div>
-</div>
+  <!-- ── Final CTA ────────────────────────────────────────────── -->
+  <section class="land-section final-cta reveal">
+    <h2>Ready to look around?</h2>
+    <p>No sign-up needed — jump straight into a test account or browse the gallery as a guest.</p>
+    <div class="hero-cta-land">
+      <a href="#demo-accounts" class="btn btn-primary">Pick a test account</a>
+      <a href="/gallery.html" class="btn btn-secondary">Browse as guest</a>
+    </div>
+  </section>
+
+</main>
 
 <div id="footer-placeholder"></div>
 
 <script src="/js/utils.js"></script>
 <script src="/js/navbar.js"></script>
-<script src="/js/gallery.js"></script>
+<script src="/js/landing.js"></script>
 </body>
 </html>

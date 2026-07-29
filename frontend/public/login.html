@@ -8,16 +8,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet" />
+  <link rel="icon" href="/assets/brand/favicon-32.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
 
+<div id="demo-banner-placeholder"></div>
 <div id="nav-placeholder"></div>
 
 <main class="auth-wrap">
   <div class="auth-card">
-    <div class="auth-logo">Cama<span>gru</span></div>
+    <div class="auth-logo"><img src="/assets/brand/logo-mark.svg" alt="" width="32" height="32">Cama<span>gru</span></div>
     <p class="auth-tagline">Sign in to your account</p>
+    <div class="demo-note">
+      <i class="ti ti-info-circle"></i>
+      This is a demo project &mdash; registration is disabled.
+      <a href="/#demo-accounts">Use a test account</a> to explore.
+    </div>
 
     <div class="auth-error" id="formError"></div>
 
@@ -47,8 +55,7 @@
     </form>
 
     <div class="auth-footer">
-      <a href="/forgot-password.html">Forgot password?</a><br /><br />
-      No account? <a href="/register.html">Register</a>
+      <a href="/">&larr; Back to home</a>
     </div>
   </div>
 </main>

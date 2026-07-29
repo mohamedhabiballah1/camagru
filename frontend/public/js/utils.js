@@ -1,5 +1,5 @@
 /* utils.js — shared helpers, loaded before every page script */
-var API = 'https://camagru-31fy.onrender.com';
+var API = 'http://localhost:8080';
 
 function getToken() { return localStorage.getItem('token'); }
 function getUser() {
@@ -134,7 +134,7 @@ function requireAuth() {
 }
 
 function redirectIfAuth() {
-  if (isLoggedIn()) { window.location.href = '/index.html'; }
+  if (isLoggedIn()) { window.location.href = '/gallery.html'; }
 }
 
 /* ── Date formatter ───────────────────────────────────────────────────── */

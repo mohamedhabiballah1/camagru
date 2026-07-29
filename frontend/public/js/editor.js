@@ -253,7 +253,11 @@
           resetCaptureBtn();
           return;
         }
-        showToast('Photo saved!', 'success');
+        if (res.data.demo) {
+          showToast('Photo composited! Demo mode — not saved to the database.', 'info');
+        } else {
+          showToast('Photo saved!', 'success');
+        }
         prependThumb(res.data.image);
         uploadedFile     = null;
         previewingUpload = false;
@@ -298,7 +302,7 @@
     wrap.className = 'thumb-item';
 
     var photo = document.createElement('img');
-    photo.src = API + img.image_url;
+    photo.src = (String(img.image_url).indexOf('data:') === 0) ? img.image_url : API + img.image_url;
     photo.alt = '';
 
     var delBtn = document.createElement('button');
@@ -307,7 +311,10 @@
     var icon = document.createElement('i');
     icon.className = 'ti ti-trash';
     delBtn.appendChild(icon);
-    delBtn.addEventListener('click', function () { deletePhoto(img.id, wrap); });
+    delBtn.addEventListener('click', function () {
+      if (img.id == null) { wrap.parentNode && wrap.parentNode.removeChild(wrap); return; }
+      deletePhoto(img.id, wrap);
+    });
 
     wrap.appendChild(photo);
     wrap.appendChild(delBtn);

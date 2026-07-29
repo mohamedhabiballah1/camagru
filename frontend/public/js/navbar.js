@@ -20,11 +20,11 @@
 
   function getCurrentPage() {
     var path = window.location.pathname;
-    if (path === '/' || path.indexOf('index') !== -1) return 'index';
+    if (path === '/' || path.indexOf('index') !== -1) return 'landing';
+    if (path.indexOf('gallery')  !== -1) return 'gallery';
     if (path.indexOf('editor')   !== -1) return 'editor';
     if (path.indexOf('profile')  !== -1) return 'profile';
     if (path.indexOf('login')    !== -1) return 'login';
-    if (path.indexOf('register') !== -1) return 'register';
     return '';
   }
 
@@ -87,6 +87,26 @@
     }
   }
 
+  function wireDemoBanner() {
+    var banner = document.getElementById('demoBanner');
+    var closeBtn = document.getElementById('demoBannerClose');
+    if (!banner) return;
+
+    if (localStorage.getItem('demoBannerDismissed') === '1') {
+      banner.style.display = 'none';
+      return;
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        banner.style.display = 'none';
+        localStorage.setItem('demoBannerDismissed', '1');
+      });
+    }
+  }
+
+  loadComponent('/components/demo-banner.html', 'demo-banner-placeholder', function () {
+    wireDemoBanner();
+  });
   loadComponent('/components/navbar.html', 'nav-placeholder', function () {
     wireNavbar();
   });
