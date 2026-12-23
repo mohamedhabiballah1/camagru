@@ -2,7 +2,7 @@
 
 A webcam sticker-photo social app — the classic 42/1337 school project ("Camagru"), built as a hand-rolled PHP backend with a vanilla JS frontend, no frameworks.
 
-**Live demo:** [camagru-m.vercel.app](https://camagru-m.vercel.app/) · **API:** [camagru-31fy.onrender.com](https://camagru-31fy.onrender.com)
+**Live demo:** [camagru-m.vercel.app](https://camagru-m.vercel.app/) · **API:** [camagru-tt5j.onrender.com](https://camagru-tt5j.onrender.com)
 
 ![Landing page](docs/screenshots/landing.png)
 
@@ -77,6 +77,19 @@ docker compose up --build
 - Postgres: `localhost:5433` (user `camagru_user`, db `camagru`)
 
 `database/init.sql` runs automatically on first boot via Postgres's `docker-entrypoint-initdb.d`. Sticker overlays are bind-mounted read-only from `frontend/public/assets/overlays` into the backend container at `/var/www/html/stickers`.
+
+To fill the gallery with the demo accounts, photos, likes and comments:
+
+```bash
+docker compose exec -T db psql -U camagru_user -d camagru < database/seed.sql
+```
+
+It stops without changes if the database already has users.
+
+### Hosting next to another app
+
+`database/setup-shared-db.sh path/to/admin.env` gives Camagru its own schema and login inside an existing Supabase project, adds the demo data, and saves the settings for Render in `backend/.env.render` (ignored by git).
+
 
 ## API overview
 
