@@ -2,3 +2,5 @@
 uploads/*
 !uploads/seed
 !uploads/seed/**
+.env.*
+!.env.example
